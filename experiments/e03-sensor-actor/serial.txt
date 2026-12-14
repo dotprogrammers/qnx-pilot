@@ -1,0 +1,12 @@
+non UEFI or UEFI+CSM boot
+ACPI table not found (0x4746434d)
+System behaves poorly without PCID support.
+overriding mask for controller 2, vector_base 0
+sensor-actor: starting: path=/dev/sensor0 rate=1000 Hz window=100 threshold=900 prio=243 cpu=0 of 1
+sensor-actor: attached /dev/sensor0 (clock period 1000000 ns, 2096020840 cycles/s)
+sensor-actor: ready; read /dev/sensor0 with sensor_client
+sensor-actor: sampling thread: pinned to CPU 0 of 1
+sensor-actor: sampling thread: running at priority 243
+Starting the Sensor Actor client
+{"device":"/dev/sensor0","rate_hz":1000,"window":100,"threshold":900,"rt_priority":243,"cycles_per_sec":2096020840,"clock_period_ns":1000000,"samples":608,"windows":6,"missed_ticks":1279,"stale_pulses":50,"latency_ns":{"min":1805374,"mean":94658474.1,"max":216117319,"stddev":62186809.9},"jitter_ns":{"min":-698869,"mean":2437808.7,"max":29350289,"stddev":3648086.8},"histogram_bins_ns":[1000,2000,5000,10000,20000,50000,100000,200000,500000,1000000,2000000,5000000,10000000,4294967295],"latency_histogram":[0,0,0,0,0,0,0,0,0,0,1,14,67,526],"client_interarrival_jitter_ns":{"min":-634391,"mean":2677211.5,"max":29350121,"histogram":[81,0,0,0,2,5,11,18,42,61,102,136,61,29]},"threshold_events":3,"actuator_state":0,"reaction_max_ns":773155,"work_max_ns":14863878,"read_calls":18,"samples_unread":0}
+#

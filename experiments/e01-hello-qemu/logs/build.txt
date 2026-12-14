@@ -1,0 +1,20 @@
+hello: ELF 64-bit LSB pie executable, x86-64, version 1 (SYSV), dynamically linked, interpreter /usr/lib/ldqnx-64.so.2, BuildID[md5/uuid]=019297379cde27b3d4ed57d77158f049, with debug_info, not stripped
+  Offset     Size    Entry   Ramoff     Target=Host
+  400000      200        0     ----     *.boot=/opt/qnx/qnx800/target/qnx/x86_64/boot/sys/multiboot.boot
+  400200      100     ----     ----     Startup-header
+  400300    30048   402058     ----     startup.*=/tmp/mkxfs.Aavqz6
+  430348       5c     ----     ----     Image-header
+  4303a4      25c     ----     ----     Image-directory
+    ----     ----     ----     ----     Root-dirent
+  430600       5c     ----     ----     proc/boot/init=/tmp/mkxfs.sWnMx4
+    ----     ----     ----     ----         proc
+    ----     ----     ----     ----         proc/boot
+  431000    f0000 ffff800000049b7e     ----     proc/boot/procnto-smp-instr=/tmp/mkxfs.EdBIiQ
+  521000    3b000     5320     ----     proc/boot/ldqnx-64.so.2=/opt/qnx/qnx800/target/qnx/x86_64/usr/lib/ldqnx-64.so.2
+    ----     ----     ----     ----     proc/boot/ldqnx-64.so -> ldqnx-64.so.2
+  55c000     2000      7b0     ----     proc/boot/hello=/tmp/tmp.g99ODeAxII/hello
+  55e000    ad000        0     ---- [A] proc/boot/libc.so.6=/opt/qnx/qnx800/target/qnx/x86_64/lib/libc.so.6
+    ----     ----     ----     ---- [A] proc/boot/libc.so -> libc.so.6
+  60b000    1e000        0     ---- [A] proc/boot/libgcc_s.so.1=/opt/qnx/qnx800/target/qnx/x86_64/lib/libgcc_s.so.1
+    ----     ----     ----     ---- [A] proc/boot/libgcc_s.so -> libgcc_s.so.1
+  629000       44     ----     ----     Image-trailer

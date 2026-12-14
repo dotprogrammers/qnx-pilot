@@ -1,0 +1,87 @@
+[
+  {
+    "tool": "build",
+    "started_at": "2026-12-14T10:21:37.656466+00:00",
+    "finished_at": "2026-12-14T10:21:41.883886+00:00",
+    "receipt_sha256": "7e387867af0d9ad26d2e182ef2800717cd22cdaaaffb4f4c3cf72bbea0ff2e8e",
+    "mode": "ssh",
+    "arguments": {
+      "output": "build/clockcycles-probe",
+      "sources": [
+        "qnx_pilot/examples/clockcycles_probe.c"
+      ]
+    },
+    "guest": []
+  },
+  {
+    "tool": "mkifs",
+    "started_at": "2026-12-14T10:33:18.815163+00:00",
+    "finished_at": "2026-12-14T10:33:34.827973+00:00",
+    "receipt_sha256": "7242bb2ae18acff74b3f14908f20c40454148bed2319c2cd88a830fd2e7b32d8",
+    "mode": "ssh",
+    "arguments": {
+      "buildfile": "qnx_pilot/examples/minimal-x86_64.build",
+      "output": "build/minimal.ifs"
+    },
+    "guest": []
+  },
+  {
+    "tool": "boot",
+    "started_at": "2026-12-14T10:33:34.915649+00:00",
+    "finished_at": "2026-12-14T10:33:51.897167+00:00",
+    "receipt_sha256": "5bf1e18e0b2028ea857637d6ae8a15506532f85fc8409e4c170c6f521cd2b437",
+    "mode": "ssh",
+    "arguments": {
+      "ifs": "build/minimal.ifs",
+      "serial_marker": "QNX_PILOT_CONSOLE_READY",
+      "wait": 30
+    },
+    "guest": []
+  },
+  {
+    "tool": "deploy",
+    "started_at": "2026-12-14T10:33:52.033814+00:00",
+    "finished_at": "2026-12-14T10:35:57.142710+00:00",
+    "receipt_sha256": "cc9e6e9e3d8b3f6a19294aca42453fc83552ba7e73f1c539da348ee393ef8d72",
+    "mode": "ssh",
+    "arguments": {
+      "artifact": "build/clockcycles-probe"
+    },
+    "guest": [
+      "QNX 8.0.0"
+    ]
+  },
+  {
+    "tool": "run",
+    "started_at": "2026-12-14T10:35:57.269971+00:00",
+    "finished_at": "2026-12-14T10:36:19.875320+00:00",
+    "receipt_sha256": "c0329c252b6c178b7bb918811a97b79f5d8a6a9f7e8299f863353a1ce7cce99f",
+    "mode": "ssh",
+    "arguments": {
+      "args": [
+        "100",
+        "1000"
+      ],
+      "name": "clockcycles-probe",
+      "timeout": 60
+    },
+    "guest": [
+      "QNX 8.0.0"
+    ]
+  },
+  {
+    "tool": "latency",
+    "started_at": "2026-12-14T10:36:19.941715+00:00",
+    "finished_at": "2026-12-14T10:36:42.104868+00:00",
+    "receipt_sha256": "b0791ef50fa6b10eff9335481ddc41b1be9e32878c2b703e3161d2aa6fa93944",
+    "mode": "ssh",
+    "arguments": {
+      "period_us": 1000,
+      "samples": 100,
+      "timeout": 60
+    },
+    "guest": [
+      "QNX 8.0.0"
+    ]
+  }
+]

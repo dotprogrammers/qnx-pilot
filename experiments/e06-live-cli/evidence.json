@@ -1,0 +1,88 @@
+{
+  "guest_release": "QNX 8.0.0",
+  "guest_channel": "serial",
+  "exit_code": 0,
+  "statistics": {
+    "samples": 100,
+    "period_us": 1000,
+    "min_us": 479.694,
+    "mean_us": 2965.176,
+    "p50_us": 996.782,
+    "p90_us": 1805.706,
+    "p99_us": 8265.128,
+    "max_us": 158785.47,
+    "histogram": [
+      {
+        "upper_us": 1,
+        "count": 0
+      },
+      {
+        "upper_us": 5,
+        "count": 0
+      },
+      {
+        "upper_us": 10,
+        "count": 0
+      },
+      {
+        "upper_us": 25,
+        "count": 0
+      },
+      {
+        "upper_us": 50,
+        "count": 0
+      },
+      {
+        "upper_us": 100,
+        "count": 0
+      },
+      {
+        "upper_us": 250,
+        "count": 0
+      },
+      {
+        "upper_us": 500,
+        "count": 1
+      },
+      {
+        "upper_us": null,
+        "count": 99
+      }
+    ]
+  },
+  "elapsed_seconds": 19.209,
+  "receipt_sha256": "d040e23ec59d18530af7f0fe4bfdfb8939bf5f9d8ddc007c0fb5dc7b883a3c49",
+  "received_at_utc": "2026-12-14T11:43:02.180+00:00",
+  "started_at_utc": "2026-12-14T11:42:42.907+00:00",
+  "first_output_offset_seconds": 0.062743,
+  "last_output_offset_seconds": 19.273864,
+  "terminal_sha256": "a4bfae74705ea3dc0f5aeec1145b177124d9e9a65deae39fadad0854439e035b",
+  "transcript_sha256": "4419211421f8be5377512e5109db6449b4f927812e7ba2045147e544008d4950",
+  "artifact_bytes": 13976,
+  "checksum_gate_passed": true,
+  "fresh_boot": true,
+  "guest_network": false,
+  "managed_vm_stopped": true,
+  "setup_and_teardown": {
+    "build": {
+      "sha256": "035b65cf127d160c6b628cbfe03e5f6af14e736ae37792c1a3b3e9da25d6afa7",
+      "elapsed_seconds": 7.502
+    },
+    "mkifs": {
+      "sha256": "050f7849e9a8f63b37e8481abb79511b9792f9dd387841e7f574542bee520fa3",
+      "elapsed_seconds": 22.939
+    },
+    "boot": {
+      "sha256": "d58a2e9ec35583a5d9f5fb4acfe0b39599fb844dc88e65449ab2a85808444e1c",
+      "elapsed_seconds": 27.259
+    },
+    "deploy": {
+      "sha256": "886eb1fce2b4eacbf80608a8b84d5d22321a38b37ead12f5004dc59ad9631298",
+      "elapsed_seconds": 109.244
+    },
+    "stop": {
+      "sha256": "5cefa9f380e494f0b3d880ad649a671ffb47b0a4938fcd3e538e5c5653f0b257",
+      "elapsed_seconds": 3.763
+    }
+  }
+}

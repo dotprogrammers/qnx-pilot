@@ -1,0 +1,11 @@
+{
+  "rate_hz": 1000,
+  "clock_period_ns": 1000000,
+  "samples": 608,
+  "windows": 6,
+  "missed_ticks": 1279,
+  "stale_pulses": 50,
+  "read_calls": 18,
+  "threshold_events": 3,
+  "client_intervals": 548
+}

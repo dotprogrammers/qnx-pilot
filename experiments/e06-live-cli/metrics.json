@@ -1,0 +1,20 @@
+{
+  "build_seconds": 7.502,
+  "mkifs_seconds": 22.939,
+  "boot_seconds": 27.259,
+  "deploy_seconds": 109.244,
+  "stop_seconds": 3.763,
+  "run_seconds": 19.209,
+  "transferred_bytes": 13976,
+  "run_exit_code": 0,
+  "fresh_boot_observed": 1,
+  "vm_stop_observed": 1,
+  "probe_samples": 100,
+  "probe_period_us": 1000,
+  "probe_min_us": 479.694,
+  "probe_mean_us": 2965.176,
+  "probe_p50_us": 996.782,
+  "probe_p90_us": 1805.706,
+  "probe_p99_us": 8265.128,
+  "probe_max_us": 158785.47
+}

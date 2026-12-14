@@ -1,0 +1,4 @@
+[sim] QEMU x86_64 console
+[sim] QNX Neutrino 8.0 startup
+[sim] procnto-smp-instr: instrumented kernel ready
+[sim] slogger2 and guest sshd ready

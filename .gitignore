@@ -1,0 +1,20 @@
+.DS_Store
+__pycache__/
+*.pyc
+.cache/
+node_modules/
+*.log
+.netrc
+.env
+reports/.validation-state.json
+.qnx-pilot/
+build/
+# Local credentials and licensed guest artifacts
+infra/novnc-access.txt
+*.opts
+*.ifs
+*.vmdk
+*.qcow2
+*.kev
+apps/sensor_actor/sensor_actor
+apps/sensor_actor/sensor_client

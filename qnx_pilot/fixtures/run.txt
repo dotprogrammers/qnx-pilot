@@ -1,0 +1,1 @@
+[sim] /tmp/qnx-pilot/{name} exited successfully on the QNX 8.0 fixture guest

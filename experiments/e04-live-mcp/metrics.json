@@ -1,0 +1,23 @@
+{
+  "doctor_seconds": 8.14,
+  "build_seconds": 4.024,
+  "mkifs_seconds": 13.317,
+  "boot_seconds": 17.545,
+  "deploy_seconds": 109.81,
+  "run_seconds": 31.076,
+  "latency_seconds": 21.649,
+  "stop_seconds": 5.182,
+  "experiment_seconds": 210.743,
+  "transferred_bytes": 13976,
+  "run_exit_code": 0,
+  "fresh_boot_observed": 1,
+  "vm_stop_observed": 1,
+  "latency_samples": 100,
+  "latency_period_us": 1000,
+  "latency_min_us": 151.916,
+  "latency_mean_us": 1659.791,
+  "latency_p50_us": 995.814,
+  "latency_p90_us": 2731.764,
+  "latency_p99_us": 8425.201,
+  "latency_max_us": 13582.804
+}

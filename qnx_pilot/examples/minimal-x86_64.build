@@ -1,0 +1,64 @@
+# QNX SDP 8.0 x86_64 serial demo IFS for a Multiboot loader.
+# Build build/clockcycles-probe with QNX Pilot before invoking mkifs.
+[virtual=x86_64,multiboot] .bootstrap = {
+    startup-x86 -v -D8250..115200
+    PATH=/proc/boot LD_LIBRARY_PATH=/proc/boot:/lib/dll procnto-smp-instr
+}
+
+[+script] .script = {
+    devc-ser8250 -F -b 115200 -I 65536 -C 4096 -O 8192 &
+    waitfor /dev/ser1 4
+    reopen /dev/ser1
+    display_msg QNX Pilot 8.0 x86_64 serial IFS
+    /proc/boot/clockcycles-probe 100 1000
+    pipe
+    slogger2 &
+    waitfor /dev/slog2 10
+    # 131072 sectors of 512 bytes. Format only the private volatile device.
+    devb-ram ram capacity=131072 disk name=pilotram blk cache=512k,vnode=256 &
+    waitfor /dev/pilotram0 12
+    [+session] TERM=ansi ksh /proc/boot/pilot-console &
+}
+
+[type=dir] /tmp
+pilot-console = {
+    set -e
+    mkqnx6fs -q /dev/pilotram0
+    mount -t qnx6 -o sync=none /dev/pilotram0 /tmp
+    mkdir -p /tmp/qnx-pilot
+    stty -echo
+    export PS1="" PS2=""
+    echo QNX_PILOT_CONSOLE_READY
+    exec ksh -i
+}
+
+[autoso=add]
+libc.so
+libgcc_s.so.1
+libm.so
+libz.so
+libtracelog.so.1
+/usr/lib/ldqnx-64.so.2=ldqnx-64.so.2
+devc-ser8250
+devb-ram
+libcam.so
+/lib/dll/cam-disk.so=cam-disk.so
+/lib/dll/io-blk.so=io-blk.so
+/lib/dll/fs-qnx6.so=fs-qnx6.so
+mkqnx6fs
+mount
+ksh
+stty
+pipe
+slogger2
+toybox
+[type=link] /proc/boot/sha1sum=/proc/boot/toybox
+[type=link] /proc/boot/printf=/proc/boot/toybox
+[type=link] /proc/boot/base64=/proc/boot/toybox
+[type=link] /proc/boot/chmod=/proc/boot/toybox
+[type=link] /proc/boot/mkdir=/proc/boot/toybox
+[type=link] /proc/boot/mv=/proc/boot/toybox
+[type=link] /proc/boot/rm=/proc/boot/toybox
+[type=link] /proc/boot/timeout=/proc/boot/toybox
+[type=link] /proc/boot/uname=/proc/boot/toybox
+clockcycles-probe=./build/clockcycles-probe

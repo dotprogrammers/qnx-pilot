@@ -1,0 +1,37 @@
+non UEFI or UEFI+CSM boot
+Hypervisor support disabled
+Added /memory/lapic
+ACPI table not found (0x4746434d)
+IO-APIC id 0 adjusted to 1
+Added 1 IOAPIC from ACPI tables
+Base CPU interrupt for APIC is 48
+lapic_configure(cpu=0), lapic_id: 0x00000000
+Unknown vendor chipset, Generic IOAPIC config
+Found 1 IOAPIC's ...
+configuring IOAPIC id:1
+Autofill: 16 of requested 24 entries available for profile 6
+IOAPIC 1: successfully configured 24 vectors from 0 to 23
+MSI interrupt = 0x00000100
+MSI vector no = 78 0x0000004e
+MSI vec count = 177
+LAPIC on CPU 0 (ID=0x00000000) selected for system clock on IRQ 0x80010000
+**checking smp_hwcoreid for cpu 0
+using reset reg addr/value of 0000000000000cf9/0000000e
+Loading IFS...done
+apic_smp_start(1), CPU 0, cep->smp_hwcoreid = 0x00000000
+apic_smp_start(1), CPU 1, cep->smp_hwcoreid = 0x00000001
+No low memory for AP startup; using bootloader
+apstart_init(0000000000000600,0000000000418093) [size=0x000000b6]
+Starting CPU with APICID=0x00000001
+**checking smp_hwcoreid for cpu 1
+lapic_configure(cpu=1), lapic_id: 0x00000001
+
+System page at phys:000000000011b000 user:ffff808000003000 kern:ffff808000007000
+Starting next program at vffff800000049b7e
+System behaves poorly without PCID support.
+overriding mask for controller 2, vector_base 0
+QNX Pilot 8.0 x86_64 serial IFS
+QNX_PILOT_LATENCY {"samples":100,"period_us":1000,"min_us":44.722,"mean_us":1599.863,"p50_us":996.364,"p90_us":1907.382,"p99_us":10907.908,"max_us":24846.666,"histogram":[{"upper_us":1,"count":0},{"upper_us":5,"count":0},{"upper_us":10,"count":0},{"upper_us":25,"count":0},{"upper_us":50,"count":1},{"upper_us":100,"count":0},{"upper_us":250,"count":0},{"upper_us":500,"count":1},{"upper_us":null,"count":98}]}
+Path=0 -
+ target=0 lun=0     Direct-Access(0) - ram  Rev:
+QNX_PILOT_CONSOLE_READY

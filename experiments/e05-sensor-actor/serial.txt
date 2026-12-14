@@ -1,0 +1,15 @@
+
+non UEFI or UEFI+CSM boot
+ACPI table not found (0x4746434d)
+System behaves poorly without PCID support.
+overriding mask for controller 2, vector_base 0
+sensor-actor: starting: path=/dev/sensor0 rate=1000 Hz window=100 threshold=900 prio=243 cpu=0 of 1
+sensor-actor: attached /dev/sensor0 (clock period 1000000 ns, 2091747231 cycles/s)
+sensor-actor: ready; read /dev/sensor0 with sensor_client
+sensor-actor: sampling thread: pinned to CPU 0 of 1
+sensor-actor: sampling thread: running at priority 243
+Starting the Sensor Actor client
+{"device":"/dev/sensor0","rate_hz":1000,"window":100,"threshold":900,"rt_priority":243,"cycles_per_sec":2091747231,"clock_period_ns":1000000,"samples":501,"windows":5,"missed_ticks":1437,"stale_pulses":64,"latency_ns":{"min":3433756,"mean":103020514.1,"max":211376286,"stddev":63839331.6},"jitter_ns":{"min":-551003,"mean":3270922.5,"max":35356785,"stddev":4550654.4},"histogram_bins_ns":[1000,2000,5000,10000,20000,50000,100000,200000,500000,1000000,2000000,5000000,10000000,4294967295],"latency_histogram":[0,0,0,0,0,0,0,0,0,0,0,10,15,476],"client_interarrival_jitter_ns":{"min":-549631,"mean":3470656.4,"max":35356482,"histogram":[54,1,0,2,2,4,1,11,29,55,80,123,64,39]},"threshold_events":3,"actuator_state":0,"reaction_max_ns":345490,"work_max_ns":15696626,"read_calls":11,"samples_read":466,"window_pulses_received":5,"client_sequence_gaps":0}
+{"device":"/dev/sensor0","rate_hz":1000,"window":100,"threshold":900,"rt_priority":243,"cycles_per_sec":2091747231,"clock_period_ns":1000000,"samples":1502,"windows":15,"missed_ticks":2772,"stale_pulses":175,"latency_ns":{"min":3433756,"mean":282229223.2,"max":489538331,"stddev":150925685.5},"jitter_ns":{"min":-775221,"mean":2170490.8,"max":35356785,"stddev":3559623.3},"histogram_bins_ns":[1000,2000,5000,10000,20000,50000,100000,200000,500000,1000000,2000000,5000000,10000000,4294967295],"latency_histogram":[0,0,0,0,0,0,0,0,0,0,0,10,15,1477],"client_interarrival_jitter_ns":{"min":-774213,"mean":1438113.8,"max":20880027,"histogram":[212,0,1,4,11,23,28,36,83,99,150,139,56,9]},"threshold_events":3,"actuator_state":0,"reaction_max_ns":345490,"work_max_ns":15696626,"read_calls":21,"samples_read":852,"window_pulses_received":0,"client_sequence_gaps":0}
+E05 short-read regression passed: seq 1602, 1603
+#

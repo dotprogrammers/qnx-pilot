@@ -1,0 +1,32 @@
+[
+  {
+    "mode": "ionotify",
+    "rate_hz": 1000,
+    "clock_period_ns": 1000000,
+    "samples": 501,
+    "windows": 5,
+    "missed_ticks": 1437,
+    "stale_pulses": 64,
+    "read_calls": 11,
+    "samples_read": 466,
+    "window_pulses_received": 5,
+    "client_sequence_gaps": 0,
+    "server_histogram_total": 501,
+    "client_intervals": 465
+  },
+  {
+    "mode": "poll",
+    "rate_hz": 1000,
+    "clock_period_ns": 1000000,
+    "samples": 1502,
+    "windows": 15,
+    "missed_ticks": 2772,
+    "stale_pulses": 175,
+    "read_calls": 21,
+    "samples_read": 852,
+    "window_pulses_received": 0,
+    "client_sequence_gaps": 0,
+    "server_histogram_total": 1502,
+    "client_intervals": 851
+  }
+]

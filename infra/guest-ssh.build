@@ -1,0 +1,100 @@
+[virtual=x86_64,multiboot] boot = {
+    startup-x86 -D8250
+    PATH=/proc/boot:/bin:/usr/bin:/sbin:/usr/sbin
+    LD_LIBRARY_PATH=/proc/boot:/lib:/usr/lib:/lib/dll procnto-smp-instr
+}
+[+script] init = {
+    procmgr_symlink /proc/boot/ldqnx-64.so.2 /usr/lib/ldqnx-64.so.2
+    pipe
+    slogger2 &
+    waitfor /dev/slog2 10
+    random &
+    waitfor /dev/urandom
+    devb-ram ram capacity=131072 disk name=pilotram blk cache=512k,vnode=256 &
+    waitfor /dev/pilotram0 12
+    PCI_HW_MODULE=/lib/dll/pci/pci_hw-Intel_x86.so
+    PCI_SLOG_MODULE=/lib/dll/pci/pci_slog2.so
+    PCI_DEBUG_MODULE=/lib/dll/pci/pci_debug2.so
+    PCI_BKWD_COMPAT_MODULE=/lib/dll/pci/pci_bkwd_compat.so
+    pci-server --aspace-enable &
+    waitfor /dev/pci
+    /bin/sh /proc/boot/start-guest-ssh
+}
+ldqnx-64.so.2
+[autoso=add]
+pipe
+slogger2
+slog2info
+random
+/bin/sh=ksh
+pci-server
+io-sock
+if_up
+ifconfig
+devb-ram
+mkqnx6fs
+mount
+devc-pty
+/bin/toybox=toybox
+[type=link] /bin/cat=/bin/toybox
+[type=link] /bin/chmod=/bin/toybox
+[type=link] /bin/mkdir=/bin/toybox
+[type=link] /bin/mktemp=/bin/toybox
+[type=link] /bin/rm=/bin/toybox
+[type=link] /bin/rmdir=/bin/toybox
+[type=link] /bin/uname=/bin/toybox
+/lib/dll/io-blk.so=io-blk.so
+/lib/dll/cam-disk.so=cam-disk.so
+/lib/dll/fs-qnx6.so=fs-qnx6.so
+/lib/dll/mods-pci.so=mods-pci.so
+/lib/dll/devs-vtnet_pci.so=devs-vtnet_pci.so
+/lib/dll/qcrypto-openssl-3.so=qcrypto-openssl-3.so
+/lib/dll/pci/pci_hw-Intel_x86.so=pci/pci_hw-Intel_x86.so
+/lib/dll/pci/pci_server-buscfg-generic.so=pci/pci_server-buscfg-generic.so
+/lib/dll/pci/pci_slog2.so=pci/pci_slog2.so
+/lib/dll/pci/pci_debug2.so=pci/pci_debug2.so
+/lib/dll/pci/pci_bkwd_compat.so=pci/pci_bkwd_compat.so
+libpci_hw_common.so
+/lib/libexpat.so=libexpat.so
+/usr/sbin/sshd=sshd
+[uid=0 gid=0 type=dir dperms=0755] /var/chroot/sshd
+[uid=0 gid=0 type=dir dperms=0755] /var/empty
+[uid=0 gid=0 type=dir dperms=0755] /var/run
+[uid=0 gid=0 type=dir dperms=0755] /tmp
+[uid=1000 gid=1000 type=dir dperms=0755] /home/qnxuser
+[uid=1000 gid=1000 type=dir dperms=0700] /home/qnxuser/.ssh
+
+[uid=0 gid=0 perms=0644] /etc/qcrypto.conf = {
+openssl-3 tags=*
+}
+[uid=0 gid=0 perms=0644] /etc/passwd = {
+root:x:0:0:root:/root:/bin/sh
+sshd:x:15:6:SSH privilege separation:/var/chroot/sshd:/bin/sh
+qnxuser:x:1000:1000:QNX Pilot guest:/home/qnxuser:/bin/sh
+}
+[uid=0 gid=0 perms=0644] /etc/group = {
+root:x:0:root
+sshd:x:6:
+qnxuser:x:1000:
+}
+[uid=0 gid=0 perms=0600] /etc/shadow = {
+root:*:20000:0:99999:7:::
+sshd:*:20000:0:99999:7:::
+qnxuser:x:20000:0:99999:7:::
+}
+[uid=0 gid=0 perms=0644] /etc/ssh/sshd_config = {
+ListenAddress 10.0.2.15
+HostKey /etc/ssh/ssh_host_ed25519_key
+PidFile none
+LogLevel VERBOSE
+AuthorizedKeysFile .ssh/authorized_keys
+AllowUsers qnxuser
+AuthenticationMethods publickey
+PermitRootLogin no
+PasswordAuthentication no
+KbdInteractiveAuthentication no
+UsePAM no
+AllowTcpForwarding no
+X11Forwarding no
+Subsystem sftp internal-sftp
+}

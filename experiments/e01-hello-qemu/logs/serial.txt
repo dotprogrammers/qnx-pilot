@@ -1,0 +1,5 @@
+non UEFI or UEFI+CSM boot
+ACPI table not found (0x4746434d)
+System behaves poorly without PCID support.
+overriding mask for controller 2, vector_base 0
+QNX_PILOT_HELLO sysname=QNX release=8.0.0 arch=x86_64 machine=x86pc build=2026/10/30-09:10:05EDT

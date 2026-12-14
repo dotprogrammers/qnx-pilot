@@ -1,0 +1,5 @@
+[
+  {"event": "THREAD_READY", "thread": 2, "time_us": 0},
+  {"event": "THREAD_RUNNING", "thread": 2, "time_us": 1},
+  {"event": "THREAD_NANOSLEEP", "thread": 2, "time_us": 4}
+]

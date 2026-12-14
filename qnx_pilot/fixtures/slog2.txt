@@ -1,0 +1,3 @@
+[sim] 00:00:00.100 slogger2: fixture guest initialized
+[sim] 00:00:00.200 sshd: fixture guest connection available
+[sim] 00:00:01.050 qnx-pilot: fixture program completed

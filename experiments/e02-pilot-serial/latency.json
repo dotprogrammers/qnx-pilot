@@ -1,0 +1,50 @@
+{
+  "guest_channel": "serial",
+  "histogram": [
+    {
+      "count": 0,
+      "upper_us": 1
+    },
+    {
+      "count": 0,
+      "upper_us": 5
+    },
+    {
+      "count": 0,
+      "upper_us": 10
+    },
+    {
+      "count": 0,
+      "upper_us": 25
+    },
+    {
+      "count": 0,
+      "upper_us": 50
+    },
+    {
+      "count": 0,
+      "upper_us": 100
+    },
+    {
+      "count": 0,
+      "upper_us": 250
+    },
+    {
+      "count": 1,
+      "upper_us": 500
+    },
+    {
+      "count": 99,
+      "upper_us": null
+    }
+  ],
+  "max_us": 8720.443,
+  "mean_us": 1605.658,
+  "min_us": 453.787,
+  "p50_us": 996.673,
+  "p90_us": 3433.502,
+  "p99_us": 7885.466,
+  "period_us": 1000,
+  "probe": "clockcycles-probe",
+  "samples": 100
+}

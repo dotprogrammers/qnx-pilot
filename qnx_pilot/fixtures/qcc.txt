@@ -1,0 +1,2 @@
+[sim] qcc -Vgcc_ntox86_64
+[sim] linked QNX 8.0 x86_64 executable {output}

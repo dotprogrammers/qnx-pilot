@@ -1,0 +1,7 @@
+LIVE QNX PILOT CLI  |  isolated terminal
+$ python3.11 -m qnx_pilot --backend ssh run --name clockcycles-probe --arg 100 --arg 1000 --timeout 60
+Guest: QNX 8.0.0  |  channel: serial  |  exit: 0
+Wake-up intervals: 100 samples  |  requested period: 1,000 us
+Absolute interval error (us):
+  p50 996.782  |  p90 1,805.706  |  p99 8,265.128
+Observed CLI elapsed: 19.209 s

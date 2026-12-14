@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "qnx-pilot"
+version = "0.1.0"
+description = "The agent layer for QNX 8.0 development"
+requires-python = ">=3.11"
+readme = "README.md"
+dependencies = []
+
+[project.scripts]
+qnx-pilot = "qnx_pilot.__main__:main"
+
+[tool.setuptools]
+packages = ["qnx_pilot"]
+package-dir = {qnx_pilot = "."}
+
+[tool.setuptools.package-data]
+qnx_pilot = ["fixtures/*"]

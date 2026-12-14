@@ -1,0 +1,316 @@
+{
+  "capture": "Recorded live MCP stdio session",
+  "backend": "ssh",
+  "simulated": false,
+  "dry_run": false,
+  "protocol_version": "2025-11-25",
+  "pilot_source_tree": "6985a3fc72428f07bb14b3e7067ef7de1e6099d6",
+  "wire_sha256": "acdddff50baae145932694cea3303e4e00e4f3a6c21b6d4349acfa76436c8016",
+  "toolchain": {
+    "qcc": "12.2.0",
+    "qemu": "8.2.2",
+    "guest": "QNX 8.0.0"
+  },
+  "boot_serial": {
+    "boot_banner": "QNX Pilot 8.0 x86_64 serial IFS",
+    "embedded_probe": {
+      "samples": 100,
+      "period_us": 1000,
+      "min_us": 1.76,
+      "mean_us": 1550.039,
+      "p50_us": 996.053,
+      "p90_us": 997.661,
+      "p99_us": 18566.985,
+      "max_us": 23047.233,
+      "histogram": [
+        {
+          "upper_us": 1,
+          "count": 0
+        },
+        {
+          "upper_us": 5,
+          "count": 1
+        },
+        {
+          "upper_us": 10,
+          "count": 0
+        },
+        {
+          "upper_us": 25,
+          "count": 0
+        },
+        {
+          "upper_us": 50,
+          "count": 1
+        },
+        {
+          "upper_us": 100,
+          "count": 3
+        },
+        {
+          "upper_us": 250,
+          "count": 4
+        },
+        {
+          "upper_us": 500,
+          "count": 6
+        },
+        {
+          "upper_us": null,
+          "count": 85
+        }
+      ]
+    },
+    "ready_marker": "QNX_PILOT_CONSOLE_READY"
+  },
+  "calls": [
+    {
+      "id": 4,
+      "tool": "qnx_doctor",
+      "arguments": {},
+      "transport_exit_codes": [
+        0,
+        76
+      ],
+      "started_at": "2026-12-14T10:42:38.269741+00:00",
+      "elapsed_seconds": 8.14,
+      "receipt_sha256": "3cf0169ef1246cf8a1cb5cce5b66195f31bda8ef14dd312f86ad7f9346061fec",
+      "result": {
+        "ready": true,
+        "qcc_version": "12.2.0",
+        "qemu_version": "8.2.2"
+      }
+    },
+    {
+      "id": 5,
+      "tool": "qnx_build",
+      "arguments": {
+        "sources": [
+          "qnx_pilot/examples/clockcycles_probe.c"
+        ],
+        "output": "build/clockcycles-probe"
+      },
+      "transport_exit_codes": [
+        0
+      ],
+      "started_at": "2026-12-14T10:42:46.410607+00:00",
+      "elapsed_seconds": 4.024,
+      "receipt_sha256": "498ec8fda30f7463c0b2aa3b613b3414c06f5fc9e2034d8e4dea12e0292323ed",
+      "result": {
+        "artifact": "build/clockcycles-probe",
+        "tool": "qcc -Vgcc_ntox86_64"
+      }
+    },
+    {
+      "id": 6,
+      "tool": "qnx_mkifs",
+      "arguments": {
+        "buildfile": "qnx_pilot/examples/minimal-x86_64.build",
+        "output": "build/minimal.ifs"
+      },
+      "transport_exit_codes": [
+        0
+      ],
+      "started_at": "2026-12-14T10:42:50.435782+00:00",
+      "elapsed_seconds": 13.317,
+      "receipt_sha256": "0107525d8db4f1117a9b78b2287ca886d77b16957d0bf9b0c0d0c8d89af45444",
+      "result": {
+        "artifact": "build/minimal.ifs",
+        "tool": "mkifs -v"
+      }
+    },
+    {
+      "id": 7,
+      "tool": "qnx_boot",
+      "arguments": {
+        "ifs": "build/minimal.ifs",
+        "guest_ssh": "off",
+        "wait": 60,
+        "serial_marker": "QNX_PILOT_CONSOLE_READY"
+      },
+      "transport_exit_codes": [
+        0,
+        0
+      ],
+      "started_at": "2026-12-14T10:43:03.753107+00:00",
+      "elapsed_seconds": 17.545,
+      "receipt_sha256": "38f02c952b2eacf2386cb9cf8f7b42b012a420112e6e86519c3976e26d62c47f",
+      "result": {
+        "ifs": "build/minimal.ifs",
+        "fresh_vm": true,
+        "guest_network": false,
+        "serial_ready": true
+      }
+    },
+    {
+      "id": 8,
+      "tool": "qnx_deploy",
+      "arguments": {
+        "artifact": "build/clockcycles-probe"
+      },
+      "transport_exit_codes": [
+        76,
+        0
+      ],
+      "started_at": "2026-12-14T10:43:21.299079+00:00",
+      "elapsed_seconds": 109.81,
+      "receipt_sha256": "99db7a9e9b9463926645274ce161cc4b8c93e8b6f5e4faaafc1cba7643c0d970",
+      "result": {
+        "guest_channel": "serial",
+        "bytes": 13976,
+        "checksum_gate_passed": true
+      }
+    },
+    {
+      "id": 9,
+      "tool": "qnx_run",
+      "arguments": {
+        "name": "clockcycles-probe",
+        "args": [
+          "100",
+          "1000"
+        ],
+        "timeout": 60
+      },
+      "transport_exit_codes": [
+        76,
+        0
+      ],
+      "started_at": "2026-12-14T10:45:11.110890+00:00",
+      "elapsed_seconds": 31.076,
+      "receipt_sha256": "ced8c840cfcdcb74a638582b42f60e2c0bbe7e1842bde1b84e9fc83a49889030",
+      "result": {
+        "guest_channel": "serial",
+        "exit_code": 0,
+        "probe": {
+          "samples": 100,
+          "period_us": 1000,
+          "min_us": 628.44,
+          "mean_us": 1812.314,
+          "p50_us": 995.918,
+          "p90_us": 2173.656,
+          "p99_us": 10732.523,
+          "max_us": 50380.722,
+          "histogram": [
+            {
+              "upper_us": 1,
+              "count": 0
+            },
+            {
+              "upper_us": 5,
+              "count": 0
+            },
+            {
+              "upper_us": 10,
+              "count": 0
+            },
+            {
+              "upper_us": 25,
+              "count": 0
+            },
+            {
+              "upper_us": 50,
+              "count": 0
+            },
+            {
+              "upper_us": 100,
+              "count": 0
+            },
+            {
+              "upper_us": 250,
+              "count": 0
+            },
+            {
+              "upper_us": 500,
+              "count": 0
+            },
+            {
+              "upper_us": null,
+              "count": 100
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": 10,
+      "tool": "qnx_latency",
+      "arguments": {
+        "name": "clockcycles-probe",
+        "samples": 100,
+        "period_us": 1000,
+        "timeout": 60
+      },
+      "transport_exit_codes": [
+        76,
+        0
+      ],
+      "started_at": "2026-12-14T10:45:42.187261+00:00",
+      "elapsed_seconds": 21.649,
+      "receipt_sha256": "83ba631968a5edc010760702254f05a9702b4732f5ddbae296112e7b0c9944d3",
+      "result": {
+        "guest_channel": "serial",
+        "samples": 100,
+        "period_us": 1000,
+        "min_us": 151.916,
+        "mean_us": 1659.791,
+        "p50_us": 995.814,
+        "p90_us": 2731.764,
+        "p99_us": 8425.201,
+        "max_us": 13582.804,
+        "histogram": [
+          {
+            "upper_us": 1,
+            "count": 0
+          },
+          {
+            "upper_us": 5,
+            "count": 0
+          },
+          {
+            "upper_us": 10,
+            "count": 0
+          },
+          {
+            "upper_us": 25,
+            "count": 0
+          },
+          {
+            "upper_us": 50,
+            "count": 0
+          },
+          {
+            "upper_us": 100,
+            "count": 0
+          },
+          {
+            "upper_us": 250,
+            "count": 1
+          },
+          {
+            "upper_us": 500,
+            "count": 0
+          },
+          {
+            "upper_us": null,
+            "count": 99
+          }
+        ]
+      }
+    },
+    {
+      "id": 11,
+      "tool": "qnx_stop",
+      "arguments": {},
+      "transport_exit_codes": [
+        0
+      ],
+      "started_at": "2026-12-14T10:46:03.837118+00:00",
+      "elapsed_seconds": 5.182,
+      "receipt_sha256": "07202cc5725b47e42d74bc6e5fbe28cb692dccb5b72351c0a7766da6c75a8002",
+      "result": {
+        "stopped": true
+      }
+    }
+  ]
+}

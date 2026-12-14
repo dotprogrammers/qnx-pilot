@@ -1,0 +1,1 @@
+[sim] mkifs packed a QNX 8.0 x86_64 image filesystem: {output}

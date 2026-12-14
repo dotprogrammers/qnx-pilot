@@ -1,0 +1,8 @@
+# Raw captures and edits are large binaries — never commit them.
+# The owner uploads the final cut to YouTube; only scripts/docs live in git.
+recordings/
+*.mp4
+*.mkv
+*.wav
+*.m4a
+*.aac
