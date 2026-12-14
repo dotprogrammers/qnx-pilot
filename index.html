@@ -1,0 +1,530 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Boot your own QNX image, read from a user-space device, and measure wake-up jitter with a repeatable serial workflow.">
+<meta name="color-scheme" content="light dark">
+<title>Zero to real-time on QNX 8.0 with an AI agent</title>
+<style>
+:root{--bg:#fff;--fg:#1c2330;--muted:#5b6575;--accent:#0b5fff;--accent-soft:#e8f0ff;--border:#e3e7ee;
+--code-bg:#f3f5f9;--note-bg:#f1f8f4;--note-bar:#1f9d6a;--warn-bg:#fff7e6;--warn-bar:#e69b00;
+--radius:12px;--shadow:0 1px 2px rgba(0,0,0,.06),0 8px 24px rgba(0,0,0,.05)}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1319;--fg:#e6e9ef;--muted:#9aa4b5;--accent:#6ea0ff;
+--accent-soft:#152238;--border:#262d3a;--code-bg:#161b24;--note-bg:#11201a;--warn-bg:#2a2110;--shadow:none}}
+*{box-sizing:border-box}html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+[hidden]{display:none!important}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+body{margin:0;background:var(--bg);color:var(--fg);font:17px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
+p,li,td,th{overflow-wrap:anywhere}
+code{font:0.9em/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;background:var(--code-bg);
+padding:.1em .35em;border-radius:4px;border:1px solid var(--border)}
+[id]{scroll-margin-top:4.5rem}
+header.top{position:sticky;top:0;z-index:40;background:var(--bg);border-bottom:1px solid var(--border)}
+header.top .inner{max-width:1200px;margin:0 auto;display:flex;align-items:center;gap:12px;padding:.6rem 1rem}
+header.top .brand{font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1;min-width:0}
+header.top .brand span{color:var(--muted);font-weight:400}
+#progress{position:absolute;left:0;bottom:-1px;height:2px;background:var(--accent);width:0}
+.menu-btn,.small-control{display:inline-flex;align-items:center;gap:.4rem;border:1px solid var(--border);background:var(--bg);
+color:var(--fg);border-radius:999px;padding:.35rem .8rem;font:inherit;font-size:.9rem;cursor:pointer}
+.small-control{min-height:2.5rem;white-space:nowrap}
+.small-control[aria-pressed=true]{border-color:var(--accent);background:var(--accent-soft)}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.layout{max-width:1200px;margin:0 auto;display:grid;grid-template-columns:260px minmax(0,1fr);gap:2rem;padding:0 1rem 4rem}
+nav.toc{position:sticky;top:3.6rem;align-self:start;max-height:calc(100vh - 4.2rem);overflow:auto;padding:1.2rem 0;font-size:.95rem}
+nav.toc .toc-title{font-weight:650;margin:0 0 .5rem;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;font-size:.75rem}
+nav.toc a{display:block;padding:.35rem .6rem;border-radius:8px;color:var(--fg)}
+nav.toc a:hover{background:var(--accent-soft);text-decoration:none}
+nav.toc a.active{background:var(--accent-soft);color:var(--accent);font-weight:600}
+nav.toc a .n{display:inline-block;min-width:1.6em;color:var(--muted)}
+nav.toc a.active .n{color:var(--accent)}
+main{min-width:0;padding-top:1rem}
+.hero{padding:1.5rem 0 .5rem;border-bottom:1px solid var(--border);margin-bottom:1.5rem}
+.hero h1{font-size:clamp(1.7rem,4.5vw,2.4rem);line-height:1.2;margin:.3rem 0 .6rem;letter-spacing:-.01em}
+.hero .kicker{color:var(--accent);font-weight:650;text-transform:uppercase;letter-spacing:.08em;font-size:.8rem}
+.hero .sub{font-size:1.1rem;color:var(--muted);margin:0 0 1rem}
+.hero .meta{display:flex;flex-wrap:wrap;gap:.5rem;margin:0 0 .5rem}
+.pill{display:inline-flex;align-items:center;gap:.35rem;border:1px solid var(--border);border-radius:999px;
+padding:.25rem .75rem;font-size:.85rem;color:var(--muted);background:var(--bg)}
+.pill.sdp{border-color:var(--warn-bar);background:var(--warn-bg);color:var(--fg)}
+h2,h3,h4{line-height:1.25;letter-spacing:-.005em;margin-top:2rem}
+h2{font-size:1.6rem;margin-top:2.4rem}h3{font-size:1.25rem;margin-top:1.8rem}h4{font-size:1.05rem}
+section.step{padding-bottom:1rem;border-bottom:1px solid var(--border);margin-bottom:2rem}
+.step-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:.5rem .8rem;margin-bottom:.5rem}
+.step-head .num{color:var(--accent);font-weight:700;font-size:.85rem;letter-spacing:.08em;text-transform:uppercase}
+.step-head h2{margin:0}
+.step-nav{display:flex;justify-content:space-between;gap:1rem;margin:2rem 0 .5rem;font-size:.95rem}
+.step-nav a{font-weight:600}
+.step-nav .next{text-align:right}
+.step-nav .small{display:block;font-weight:400;color:var(--muted);font-size:.8rem}
+div.code{margin:1.1rem 0;border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;background:var(--code-bg)}
+div.code .code-bar{display:flex;justify-content:space-between;align-items:center;padding:.3rem .6rem .3rem .9rem;
+border-bottom:1px solid var(--border);font-size:.75rem;color:var(--muted)}
+div.code .copy{border:1px solid var(--border);background:var(--bg);color:var(--fg);border-radius:6px;
+padding:.2rem .6rem;font:inherit;font-size:.75rem;cursor:pointer}
+div.code .copy:hover{background:var(--accent-soft);color:var(--accent)}
+div.code pre{margin:0;padding:.9rem 1rem;overflow:auto;-webkit-overflow-scrolling:touch;font-size:.85rem;line-height:1.55;tab-size:4}
+div.code pre code{background:none;border:0;padding:0;font:inherit}
+div.code-expected{background:var(--note-bg);border-color:var(--note-bar)}
+div.code-expected .lang{color:var(--fg);font-weight:650;text-transform:uppercase;letter-spacing:.06em}
+aside.callout{margin:1.3rem 0;padding:.9rem 1rem .9rem 1.1rem;border-radius:var(--radius);background:var(--accent-soft);
+border-left:4px solid var(--accent)}
+aside.callout-note{background:var(--note-bg);border-left-color:var(--note-bar)}
+aside.callout-checkpoint{background:var(--warn-bg);border-left-color:var(--warn-bar)}
+aside.callout p{margin:.4rem 0}
+aside.callout .callout-title{margin:0 0 .2rem;font-weight:700;font-size:.9rem;text-transform:uppercase;letter-spacing:.06em}
+details.answer{margin:.8rem 0 1.4rem;border:1px solid var(--border);border-radius:var(--radius);background:var(--bg);box-shadow:var(--shadow)}
+details.answer summary{cursor:pointer;padding:.75rem 1rem;font-weight:600;color:var(--accent);list-style:none}
+details.answer summary::-webkit-details-marker{display:none}
+details.answer summary::before{content:"▸ ";color:var(--accent)}
+details.answer[open] summary::before{content:"▾ "}
+details.answer > *:not(summary){margin-left:1rem;margin-right:1rem}
+.challenge{padding:clamp(.85rem,3vw,1.6rem);border:2px solid var(--accent);border-radius:var(--radius);margin:1rem 0 2rem}
+.challenge h2{margin:0}
+.challenge h3{margin-top:1.2rem}
+.challenge .evidence{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--code-bg);
+border:1px solid var(--border);border-radius:var(--radius);padding:.7rem}
+.challenge .evidence code{border:0;padding:0}
+.quick-bins caption{text-align:left;font-weight:650}
+.quick-bins th[scope="row"]{background:none;font-weight:400}
+.challenge .evidence-source{font-size:.88rem;color:var(--muted)}
+blockquote{margin:1rem 0;padding:.5rem 1rem;border-left:3px solid var(--border);color:var(--muted)}
+.table-wrap{overflow:auto;-webkit-overflow-scrolling:touch;margin:1rem 0;border:1px solid var(--border);border-radius:var(--radius)}
+table{border-collapse:collapse;width:100%;font-size:.92rem;background:var(--bg)}
+th,td{padding:.6rem .8rem;border-bottom:1px solid var(--border);text-align:left;vertical-align:top}
+th{background:var(--code-bg);font-weight:650}
+tr:last-child td{border-bottom:0}
+ul,ol{padding-left:1.5rem}li{margin:.25rem 0}li>ul,li>ol{margin:.25rem 0 .5rem}
+hr{border:0;border-top:1px solid var(--border);margin:2rem 0}
+footer{color:var(--muted);font-size:.9rem;padding:1rem 0 0;border-top:1px solid var(--border);margin-top:2rem}
+@media (max-width:999px){.layout{grid-template-columns:1fr;gap:0}
+nav.toc{display:none;position:fixed;inset:3.4rem 0 0;z-index:30;background:var(--bg);padding:1rem;max-height:none}
+body.nav-open nav.toc{display:block}
+body.nav-open{overflow:hidden}}
+@media (max-width:420px){header.top .inner{gap:.5rem;padding:.5rem}.menu-btn,.small-control{padding-inline:.6rem}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+@media (min-width:1000px){.menu-btn{display:none}}
+@media print{header.top,nav.toc,.menu-btn,.step-nav{display:none}.layout{display:block}details.answer{display:block}details.answer>*{display:block!important}}
+</style>
+</head>
+<body>
+<header class="top"><div class="inner">
+<button class="menu-btn" id="menu" type="button" aria-controls="toc" aria-expanded="false" hidden>☰ Contents</button>
+<div class="brand">Zero to real-time on QNX 8.0 with an AI agent</div>
+<button class="small-control" id="music" type="button" aria-label="Music" aria-pressed="false" hidden>Music off</button>
+<span id="music-status" class="sr-only" role="status"></span>
+</div><div id="progress"></div></header>
+<div class="layout">
+<nav class="toc" id="toc" aria-label="Contents"><p class="toc-title">Contents</p><a href="#step-1"><span class="n">1</span>Get QNX Everywhere and install SDP 8.0</a><a href="#step-2"><span class="n">2</span>Boot a known-good QNX image in QEMU · SDP</a><a href="#step-3"><span class="n">3</span>Cross-compile your first QNX program · SDP</a><a href="#step-4"><span class="n">4</span>Build and boot your own Multiboot IFS · SDP</a><a href="#step-5"><span class="n">5</span>Expose a device with a resource manager · SDP</a><a href="#step-6"><span class="n">6</span>Measure wake-up interval jitter with ClockCycles · SDP</a><a href="#step-7"><span class="n">7</span>Repeat the build and serial workflow with an agent · SDP</a><a href="#step-8"><span class="n">8</span>Troubleshoot your build, serial console and evidence</a><a href="#step-9"><span class="n">9</span>Check yourself and choose a next experiment</a></nav>
+<main>
+<div class="hero">
+<div class="kicker">QNX 8.0 codelab</div>
+<h1>Zero to real-time on QNX 8.0 with an AI agent</h1>
+<p class="sub">Boot your own QNX image, read from a user-space device, and measure wake-up jitter with a repeatable serial workflow.</p>
+<div class="meta"><span class="pill">~124 min</span><span class="pill">9 steps</span><span class="pill">QNX SDP 8.0 · QEMU · x86_64</span><span class="pill sdp">Steps 2–7 need the SDP</span></div>
+</div>
+
+<section class="challenge" id="challenge" aria-labelledby="challenge-title">
+<h2 id="challenge-title">Can you trust the 1 ms deadline?</h2>
+<p>Read two records and make a call in about a minute. No SDP or sign-in needed.</p>
+<h3>E06 · Live CLI capture, shown here as a transcript</h3>
+<pre class="evidence"><code>$ python3.11 -m qnx_pilot --backend ssh run --name clockcycles-probe --arg 100 --arg 1000 --timeout 60
+Guest: QNX 8.0.0  |  channel: serial  |  exit: 0</code></pre>
+<h3>E02 · Separate QEMU measurement</h3>
+<p>100 wake-up intervals with a requested period of <strong>1 ms</strong>. The probe used QNX <code>ClockCycles()</code> to calculate absolute interval error. The smaller recorded bins are grouped below.</p>
+<table class="quick-bins">
+<caption>Absolute interval error</caption>
+<thead><tr><th scope="col">Error range</th><th scope="col">Intervals</th></tr></thead>
+<tbody><tr><th scope="row">Below 250 µs</th><td>0</td></tr>
+<tr><th scope="row">250 to below 500 µs</th><td>1</td></tr>
+<tr><th scope="row">500 µs or more</th><td>99</td></tr></tbody>
+</table>
+<h3 id="decision-title">What needs testing on a physical board?</h3>
+<div role="group" aria-labelledby="decision-title">
+<details class="answer" name="board-choice"><summary>Skip board tests because the guest exited 0</summary>
+<p>Try again. Exit 0 confirms the deployed program ran successfully in the QNX guest. Check what the separate histogram says about timing before deciding what to test on hardware.</p>
+</details>
+<details class="answer" name="board-choice"><summary>Repeat only the QEMU run under more host load</summary>
+<p>Try again. More emulator runs can expose variability. A physical board has its own timer, interrupts and workload, so collect measurements there under representative load.</p>
+</details>
+<details class="answer" name="board-choice"><summary>Measure wake-up timing and deadline misses on the board</summary>
+<p>Correct. Reuse the <code>ClockCycles()</code> probe on the intended QNX target under representative load. Also measure lateness against each scheduled deadline and count misses against your application’s budget. E02 had 99 intervals with at least 500 µs of absolute error, which can include both shorter and longer intervals.</p>
+</details>
+<button id="retry-challenge" class="small-control" type="button" hidden>Retry challenge</button>
+</div>
+<p><strong>Try it yourself.</strong> <a href="#read-the-measurement-code">Step 6 explains the timing calculation</a> and <a href="#run-the-verified-serial-path">step 7 runs the deployed probe</a>. For a license-free rehearsal, <a href="#rehearse-the-tool-order-without-the-sdp">try step 7 with simulator fixtures</a>.</p>
+<p class="evidence-source">E06 ran on a real QNX guest under QEMU TCG. This page displays archived text and does not run a guest. E02 is a different live guest run. The simulator uses fixtures.</p>
+</section>
+
+<section id="intro"><h3 id="what-you-will-build">What you will build</h3>
+<p>Your first program will print its own QNX release from inside a minimal QEMU guest. Then you'll boot a separate image that starts a resource manager at <code>/dev/sensor0</code>. Finally, you'll package a timing probe with QNX Pilot, transfer a fresh copy to a running guest over serial, and ask for a second measurement. You can drive that last workflow directly with the CLI or give the same operations to an MCP-capable agent.</p>
+<p>The examples use <strong>QNX SDP 8.0</strong>, <strong>QNX OS 8.0 on x86_64</strong>, and <strong>QEMU TCG</strong>. TCG emulates the CPU in software. It makes these experiments possible on a build host without hardware virtualization. The measured runs show how to collect timing evidence and why deadlines can be missed under emulation.</p>
+<h3 id="before-you-start">Before you start</h3>
+<ul><li>Use an x86_64 Linux build host with QEMU, Bash and a licensed QNX SDP 8.0 installation. A graphical desktop or remote desktop is needed for the Software Center route in step 1. Bring your own myQNX account and license.</li><li>Clone or download <a href="https://github.com/dotprogrammers/qnx-pilot" rel="noopener">the QNX Pilot source on GitHub</a>. The repository root contains <code>qnx_pilot/</code>, <code>infra/</code>, <code>images/</code>, <code>apps/</code> and <code>experiments/</code>. Steps identify commands that run inside the build environment, on the control computer, or in the guest. When running in a container, the build environment is the shell <em>inside</em> that container.</li><li>For Pilot, use Python 3.11 or newer and OpenSSH on the control computer. Configure key-based SSH and verify the Linux build host's host key before connecting. A macOS control computer works with a remote x86_64 Linux build host.</li><li>You can read the whole tutorial and try the clearly marked simulator in step 7 without the SDP. The real path uses standalone Multiboot images. It needs no vendor Quick Start disk, guest network interface or guest SSH login.</li></ul>
+<h3 id="steps">Steps</h3>
+<ul><li><a href="#step-1" rel="noopener">1. Get QNX Everywhere and install SDP 8.0</a></li><li><a href="#step-2" rel="noopener">2. Boot a known-good QNX image in QEMU</a> — <strong>Requires SDP 8.0</strong></li><li><a href="#step-3" rel="noopener">3. Cross-compile your first QNX program</a> — <strong>Requires SDP 8.0</strong></li><li><a href="#step-4" rel="noopener">4. Build and boot your own Multiboot IFS</a> — <strong>Requires SDP 8.0</strong></li><li><a href="#step-5" rel="noopener">5. Expose a device with a resource manager</a> — <strong>Requires SDP 8.0</strong></li><li><a href="#step-6" rel="noopener">6. Measure wake-up interval jitter with ClockCycles</a> — <strong>Requires SDP 8.0</strong></li><li><a href="#step-7" rel="noopener">7. Repeat the build and serial workflow with an agent</a> — <strong>Requires SDP 8.0</strong></li><li><a href="#step-8" rel="noopener">8. Troubleshoot your build, serial console and evidence</a></li><li><a href="#step-9" rel="noopener">9. Check yourself and choose a next experiment</a></li></ul></section><section class="step" id="step-1" data-step="1"><div class="step-head"><span class="num">Step 1</span><h2>Get QNX Everywhere and install SDP 8.0</h2><span class="pill">~25 min</span></div><p>The Software Development Platform supplies the cross-compiler, QNX headers, target libraries and boot components. QEMU is a separate host program. Start by getting a QNX license and installing the SDP on the Linux machine where you'll build.</p>
+<h3 id="get-the-license-and-installer">Get the license and installer</h3>
+<ol><li>Follow <a href="https://qnx.software/en/developers/get-started/qnx-everywhere" rel="noopener">QNX Everywhere</a> to get the non-commercial QNX SDP entitlement through your myQNX account.</li><li>Download <a href="https://www.qnx.com/download/feature.html?programid=79441" rel="noopener">QNX Software Center for Linux</a>. The reference environment used the x86_64 Linux installer version 2.0.4, build <code>202501021438</code>. If you download another version, use its actual filename in the next command.</li><li>In a graphical Linux session, open a Bash terminal in the download directory and run the installer. Read its license terms and continue if you accept them.</li></ol>
+<div class="code"><div class="code-bar"><span class="lang">bash</span><button type="button" class="copy" aria-label="Copy code" hidden>Copy</button></div><pre><code>chmod +x qnx-setup-2.0.4-202501021438-linux.run
+./qnx-setup-2.0.4-202501021438-linux.run</code></pre></div>
+<p>Expect an installer and then the Software Center application. Sign into Software Center, activate your entitlement, and install <strong>QNX Software Development Platform 8.0</strong> with x86_64 target support. Record the installation directory. If you maintain the SDK in a container, install and activate it as the same user that will run the compiler. The core tutorial needs the SDP itself. Leave the Quick Start Target Image for a later exercise.</p>
+<h3 id="load-the-environment">Load the environment</h3>
+<p>Open a Bash terminal in your build environment. Use the path you selected in Software Center. This example uses <code>/opt/qnx/qnx800</code>, the reference install location.</p>
+<div class="code"><div class="code-bar"><span class="lang">bash</span><button type="button" class="copy" aria-label="Copy code" hidden>Copy</button></div><pre><code>export QNX_SDP_DIR=/opt/qnx/qnx800
+source &quot;$QNX_SDP_DIR/qnxsdp-env.sh&quot;
+printf &#x27;QNX_TARGET=%s\n&#x27; &quot;$QNX_TARGET&quot;
+command -v qcc mkifs ntox86_64-readelf
+qcc -Vgcc_ntox86_64 --version</code></pre></div>
+<p>The path and tool version can differ with your installation and SDP update. This line is from the E01 compiler record.</p>
+<div class="code code-expected"><div class="code-bar"><span class="lang">Expected output</span><button type="button" class="copy" aria-label="Copy code" hidden>Copy</button></div><pre><code>Toolchain:  12.2.0	Version:  gcc_ntox86_64</code></pre></div>
+<p>You will need to source the environment again in each new build shell. Inside the project's Ubuntu toolchain container, <code>source /work/infra/qnx-env.sh</code> is a convenience wrapper that looks for the SDP and honors <code>QNX_SDP_DIR</code>. A successful version check gives you the compiler configuration. The first boot will check that the resulting program actually runs on QNX.</p>
+<aside class="callout callout-checkpoint"><p class="callout-title">Checkpoint</p><p><code>qcc</code>, <code>mkifs</code> and <code>ntox86_64-readelf</code> resolve to QNX tools, and the compiler version command identifies <code>gcc_ntox86_64</code>.</p></aside><div class="step-nav"><span></span><a class="next" href="#step-2">2. Boot a known-good QNX image in QEMU →</a></div></section><section class="step" id="step-2" data-step="2"><div class="step-head"><span class="num">Step 2</span><h2>Boot a known-good QNX image in QEMU</h2><span class="pill">~10 min</span><span class="pill sdp">Requires SDP 8.0</span></div><p>Start with a one-command smoke test. It compiles a supplied hello program, packages the kernel and program in an <strong>image filesystem (IFS)</strong>, then hands the standalone Multiboot image to QEMU. You'll build the same image by hand in steps 3 and 4.</p>
+<h3 id="check-qemu-and-the-host-utilities">Check QEMU and the host utilities</h3>
+<p>On Ubuntu 24.04, these packages supply the emulator and the tools used by the exercises. Run the install command on the host or in the toolchain image if the tools are missing.</p>
+<div class="code"><div class="code-bar"><span class="lang">bash</span><button type="button" class="copy" aria-label="Copy code" hidden>Copy</button></div><pre><code>sudo apt-get update
+sudo apt-get install -y qemu-system-x86 make file python3 util-linux
+qemu-system-x86_64 --version</code></pre></div>
+<p>The E01 QEMU version was 8.2.2. <code>qemu-system-x86_64</code> is the full-system emulator. <code>-accel tcg</code> selects software CPU emulation, and <code>-kernel</code> loads a Multiboot-capable IFS directly. The examples disable graphical output and guest networking. They send the first emulated serial port to a file or terminal, so you can see the same output in a desktop shell or over SSH.</p>
+<h3 id="run-e01-from-a-fresh-output-directory">Run E01 from a fresh output directory</h3>
+<p>In the build environment, run the following from the QNX Pilot repository root. Set <code>QNX_SDP_DIR</code> as in step 1. The smoke helper sources the SDP itself. Use a new directory so the helper writes fresh evidence without replacing the committed experiment logs.</p>
+<div class="code"><div class="code-bar"><span class="lang">bash</span><button type="button" class="copy" aria-label="Copy code" hidden>Copy</button></div><pre><code>e01_dir=$(mktemp -d)
+QNX_KEEP_SMOKE_IFS=1 bash infra/smoke-hello.sh &quot;$e01_dir&quot;
+cat &quot;$e01_dir/metrics.json&quot;</code></pre></div>
+<p>E01 recorded this serial marker from the program inside the guest.</p>
+<div class="code code-expected"><div class="code-bar"><span class="lang">Expected output</span><button type="button" class="copy" aria-label="Copy code" hidden>Copy</button></div><pre><code>QNX_PILOT_HELLO sysname=QNX release=8.0.0 arch=x86_64 machine=x86pc build=2026/10/30-09:10:05EDT</code></pre></div>
+<p>Its <code>metrics.json</code> recorded <code>hello_marker_observed: 1</code>, <code>boot_to_hello_ms: 2322</code> and <code>ifs_bytes: 2265156</code>. Your elapsed time, image size and kernel build can differ. The helper stops QEMU after the marker and saves the build listing, emulator log and guest serial stream under <code>&quot;$e01_dir/logs&quot;</code>. The standalone <code>hello.ifs</code> stays in that scratch directory.</p>
+<p>An IFS can contain only what a task needs. This one runs the hello program and produces no interactive prompt. The optional <a href="https://www.qnx.com/developers/docs/qnxeverywhere/com.qnx.doc.target_images/topic/qsti_qemu/getting_started.html" rel="noopener">QNX Quick Start Target Image</a> supplies a different, disk-backed guest. Keep its launch and login instructions separate from these standalone images.</p>
+<aside class="callout callout-checkpoint"><p class="callout-title">Checkpoint</p><p>You saw <code>QNX_PILOT_HELLO</code> with QNX release 8.0.x and <code>arch=x86_64</code>. The published reference log is <code>experiments/e01-hello-qemu/logs/serial.txt</code> in the source checkout.</p></aside><div class="step-nav"><a class="prev" href="#step-1">← 1. Get QNX Everywhere and install SDP 8.0</a><a class="next" href="#step-3">3. Cross-compile your first QNX program →</a></div></section><section class="step" id="step-3" data-step="3"><div class="step-head"><span class="num">Step 3</span><h2>Cross-compile your first QNX program</h2><span class="pill">~10 min</span><span class="pill sdp">Requires SDP 8.0</span></div><p>Now recreate the example in a clean directory in the Bash build environment with the SDP sourced. The program checks the <em>target</em> at compile time and then asks the <em>running guest</em> for its identity. That gives you a stronger check than a hello string alone.</p>
+<div class="code"><div class="code-bar"><span class="lang">bash</span><button type="button" class="copy" aria-label="Copy code" hidden>Copy</button></div><pre><code>mkdir -p &quot;$HOME/qnx-codelab/hello&quot;
+cd &quot;$HOME/qnx-codelab/hello&quot;
+cat &gt; hello.c &lt;&lt;&#x27;SRC&#x27;
+#include &lt;stdio.h&gt;
+#include &lt;sys/utsname.h&gt;
+
+#if !defined(__QNXNTO__) || !defined(__x86_64__)
+#error This smoke test must be built for QNX x86-64.
+#endif
+
+int main(void)
+{
+    struct utsname info;
+    if (uname(&amp;info) == -1) {
+        perror(&quot;uname&quot;);
+        return 1;
+    }
+
+    printf(&quot;QNX_PILOT_HELLO sysname=%s release=%s arch=x86_64 machine=%s build=%s\n&quot;,
+           info.sysname, info.release, info.machine, info.version);
+    return fflush(stdout) == 0 ? 0 : 1;
+}
+SRC
+qcc -Vgcc_ntox86_64 -Wall -Wextra -o hello hello.c
+file hello
+ntox86_64-readelf -l hello | grep interpreter</code></pre></div>
+<p>E01's <code>file</code> output identified the executable as x86-64, dynamically linked, with interpreter <code>/usr/lib/ldqnx-64.so.2</code>. Build IDs and other metadata may differ. The interpreter line you should find with <code>readelf</code> is:</p>
+<div class="code code-expected"><div class="code-bar"><span class="lang">Expected output</span><button type="button" class="copy" aria-label="Copy code" hidden>Copy</button></div><pre><code>[Requesting program interpreter: /usr/lib/ldqnx-64.so.2]</code></pre></div>
+<p><code>qcc</code> is the QNX compiler driver. The <code>-Vgcc_ntox86_64</code> configuration selects the QNX x86_64 C compiler and runtime. An executable can have the same CPU architecture as your Linux host and still require a different OS ABI. Keep <code>hello</code> for the IFS in the next step. Target tools such as <code>ntox86_64-readelf</code> examine it safely on Linux.</p>
+<aside class="callout callout-checkpoint"><p class="callout-title">Checkpoint</p><p>Both inspection tools identify the x86_64 executable and its QNX loader. The guest identity line comes when you run it in step 4.</p></aside><div class="step-nav"><a class="prev" href="#step-2">← 2. Boot a known-good QNX image in QEMU</a><a class="next" href="#step-4">4. Build and boot your own Multiboot IFS →</a></div></section><section class="step" id="step-4" data-step="4"><div class="step-head"><span class="num">Step 4</span><h2>Build and boot your own Multiboot IFS</h2><span class="pill">~15 min</span><span class="pill sdp">Requires SDP 8.0</span></div><p>A buildfile describes how to start the kernel, what files to include, and what commands the guest should run at boot. Recreate the verified E01 buildfile in the same directory as <code>hello</code>. The smoke helper supplies an absolute program path. Here the buildfile uses <code>./hello</code>, so run <code>mkifs</code> from this directory.</p>
+<div class="code"><div class="code-bar"><span class="lang">bash</span><button type="button" class="copy" aria-label="Copy code" hidden>Copy</button></div><pre><code>cd &quot;$HOME/qnx-codelab/hello&quot;
+cat &gt; hello.build &lt;&lt;&#x27;BUILD&#x27;
+[virtual=x86_64,multiboot] boot = {
+    startup-x86 -D8250
+    procnto-smp-instr
+}
+[+script] init = {
+    procmgr_symlink /proc/boot/ldqnx-64.so.2 /usr/lib/ldqnx-64.so.2
+    /proc/boot/hello
+}
+ldqnx-64.so.2
+[autoso=add]
+hello=./hello
+BUILD
+mkifs -v hello.build hello.ifs</code></pre></div>
+<p>Read the buildfile from top to bottom. The <code>virtual</code> attribute selects x86_64 Multiboot, <code>startup-x86 -D8250</code> enables early serial output, and <code>procnto-smp-instr</code> is the instrumented QNX kernel and process manager. <code>[+script] init</code> marks the startup script. It exposes the loader at the path embedded in the executable and then runs the program. The final lines place the loader and executable in the image. <code>[autoso=add]</code> has <code>mkifs</code> bring in shared libraries needed by subsequent entries.</p>
+<p>In the E01 listing, <code>mkifs</code> included these entries, among others. <code>[A]</code> marks the automatically included libraries.</p>
+<div class="code code-expected"><div class="code-bar"><span class="lang">Expected output</span><button type="button" class="copy" aria-label="Copy code" hidden>Copy</button></div><pre><code>             proc/boot/init
+             proc/boot/procnto-smp-instr
+             proc/boot/ldqnx-64.so.2
+             proc/boot/hello
+[A]          proc/boot/libc.so.6
+[A]          proc/boot/libgcc_s.so.1</code></pre></div>
+<p>Boot the result directly. This uses E01's QEMU flags with terminal output in place of the helper's serial log file.</p>
+<div class="code"><div class="code-bar"><span class="lang">bash</span><button type="button" class="copy" aria-label="Copy code" hidden>Copy</button></div><pre><code>qemu-system-x86_64 -accel tcg -cpu max -smp 1 -m 256M \
+  -display none -monitor none -nic none -no-reboot \
+  -kernel hello.ifs -serial stdio</code></pre></div>
+<div class="code code-expected"><div class="code-bar"><span class="lang">Expected output</span><button type="button" class="copy" aria-label="Copy code" hidden>Copy</button></div><pre><code>QNX_PILOT_HELLO sysname=QNX release=8.0.0 arch=x86_64 machine=x86pc build=2026/10/30-09:10:05EDT</code></pre></div>
+<p>After the marker, press <strong>Ctrl-C</strong> to stop this foreground QEMU process. Its console is <code>-serial stdio</code> with the monitor disabled. The image runs the script once and leaves no guest shell. E01's 2,322 ms was measured by the smoke helper from QEMU launch until it observed the line. It includes the helper's polling interval and belongs to that single emulated run.</p>
+<aside class="callout callout-checkpoint"><p class="callout-title">Checkpoint</p><p>You've built a bootable IFS from your own <code>hello.c</code>, and its output identifies QNX 8.0 and x86_64. Keep the built IFS on your licensed build machine.</p></aside><div class="step-nav"><a class="prev" href="#step-3">← 3. Cross-compile your first QNX program</a><a class="next" href="#step-5">5. Expose a device with a resource manager →</a></div></section><section class="step" id="step-5" data-step="5"><div class="step-head"><span class="num">Step 5</span><h2>Expose a device with a resource manager</h2><span class="pill">~15 min</span><span class="pill sdp">Requires SDP 8.0</span></div><p>A resource manager is a process that registers a pathname and handles the messages that arrive when another process opens or reads it. On QNX, a client can use familiar file operations to talk to a service in a separate process. Our example is <strong>Sensor Actor</strong>, a resource manager that publishes timer-driven samples at <code>/dev/sensor0</code>.</p>
+<h3 id="follow-one-read-through-the-example">Follow one read through the example</h3>
+<p>Open <code>apps/sensor_actor/src/sensor_actor.c</code> in the source checkout. This short excerpt shows where the program installs its own read callback after initializing the standard handler tables.</p>
+<div class="code"><div class="code-bar"><span class="lang">c</span><button type="button" class="copy" aria-label="Copy code" hidden>Copy</button></div><pre><code>iofunc_func_init(_RESMGR_CONNECT_NFUNCS, &amp;connect_funcs, _RESMGR_IO_NFUNCS, &amp;io_funcs);
+io_funcs.read = sensor_read;</code></pre></div>
+<p>The full program creates a dispatch handle with <code>dispatch_create()</code>, initializes the device attributes, and publishes the path with <code>resmgr_attach()</code>. Its dispatch loop waits in <code>dispatch_block()</code> and hands incoming work to <code>dispatch_handler()</code>. Here's what happens when the client reads:</p>
+<ol><li>The client opens <code>/dev/sensor0</code>, and the resource manager creates per-open state with a cursor. A new reader starts after the newest sample already in the ring.</li><li>On a read, <code>sensor_read()</code> checks the request, uses that cursor to copy whole sample records into the reply buffer, and reports the byte count with <code>_IO_SET_READ_NBYTES()</code>. <code>SETIOV()</code> describes the reply buffer.</li><li>If the ring has no new samples for this client, the read returns <code>EAGAIN</code>. The streaming client can wait for readiness using <code>poll()</code>. Returning end-of-file would tell the client that the stream ended.</li></ol>
+<p>Use <code>sensor_client</code> to read the binary sample records and get a JSON summary. The sensor waveform is synthetic. The sampler uses a QNX timer, and the client communicates with a real QNX resource-manager process.</p>
+<h3 id="build-the-server-and-client-and-boot-their-image">Build the server and client and boot their image</h3>
+<p>Run from the QNX Pilot repository root inside the licensed build environment. The SDK user needs write access to <code>apps/sensor_actor/</code> for the two executables and to the repository root for <code>build-sensor.ifs</code>. A writable checkout owned by that user works well.</p>
+<div class="code"><div class="code-bar"><span class="lang">bash</span><button type="button" class="copy" aria-label="Copy code" hidden>Copy</button></div><pre><code>make -C apps/sensor_actor qnx
+mkifs images/sensor-actor.build build-sensor.ifs
+qemu-system-x86_64 -accel tcg -cpu max -m 512M -kernel build-sensor.ifs \
+  -display none -nic none -monitor none -serial stdio</code></pre></div>
+<p>The IFS starts a serial driver, waits for <code>/dev/ser1</code> and makes it the console. It starts the resource manager, waits for <code>/dev/sensor0</code>, and runs <code>sensor_client -n /dev/sensor0 -d 2 -j</code>. The client requests two seconds of guest time. The script then starts a shell. The standalone Sensor Actor image runs its client at boot. Pilot's interactive serial deployment in step 7 uses a separate image.</p>
+<p>These are excerpts from E03's serial capture:</p>
+<div class="code code-expected"><div class="code-bar"><span class="lang">Recorded output</span><button type="button" class="copy" aria-label="Copy code" hidden>Copy</button></div><pre><code>sensor-actor: attached /dev/sensor0 (clock period 1000000 ns, 2096020840 cycles/s)
+sensor-actor: ready; read /dev/sensor0 with sensor_client
+Starting the Sensor Actor client</code></pre></div>
+<p>The JSON line included these values:</p>
+<div class="table-wrap"><table><thead><tr><th>E03 field</th><th>Recorded value</th><th>What it counts</th></tr></thead><tbody><tr><td><code>rate_hz</code></td><td>1,000</td><td>Requested rate</td></tr><tr><td><code>samples</code></td><td>608</td><td>Samples produced by the server</td></tr><tr><td><code>windows</code></td><td>6</td><td>Completed windows</td></tr><tr><td><code>missed_ticks</code></td><td>1,279</td><td>Timer ticks counted as missed by the server</td></tr><tr><td><code>stale_pulses</code></td><td>50</td><td>Timer pulses the server identified as stale</td></tr><tr><td><code>read_calls</code></td><td>18</td><td>Client read calls recorded in the report</td></tr></tbody></table></div>
+<p>The latency histogram bins add up to 608. A read can carry multiple samples, and the server is already sampling when the client opens the device. Compare each count against its own definition. The guest did not sustain the requested rate in this run. Check <code>experiments/e03-sensor-actor/serial.txt</code> for the full capture. Press <strong>Ctrl-C</strong> in the foreground QEMU terminal after you see the report and guest prompt.</p>
+<aside class="callout callout-checkpoint"><p class="callout-title">Checkpoint</p><p>Look for attachment to <code>/dev/sensor0</code>, a JSON report with positive <code>read_calls</code>, and a latency histogram whose bin counts add up to <code>samples</code>.</p></aside><div class="step-nav"><a class="prev" href="#step-4">← 4. Build and boot your own Multiboot IFS</a><a class="next" href="#step-6">6. Measure wake-up interval jitter with ClockCycles →</a></div></section><section class="step" id="step-6" data-step="6"><div class="step-head"><span class="num">Step 6</span><h2>Measure wake-up interval jitter with ClockCycles</h2><span class="pill">~12 min</span><span class="pill sdp">Requires SDP 8.0</span></div><p>A program scheduled at 1,000 Hz aims to wake every 1,000 microseconds. How far apart are the wake-ups in practice? The timing probe reads the QNX cycle counter at each wake-up and compares the observed interval with the requested one.</p>
+<h3 id="read-the-measurement-code">Read the measurement code</h3>
+<p>The full probe is <code>qnx_pilot/examples/clockcycles_probe.c</code>. It reads <code>SYSPAGE_ENTRY(qtime)-&gt;cycles_per_sec</code> for the frequency of the counter that <code>ClockCycles()</code> uses. In the loop, it advances an absolute deadline by the requested period and calls <code>clock_nanosleep(CLOCK_MONOTONIC, TIMER_ABSTIME, ...)</code>. If a signal interrupts the sleep, it retries the same deadline. Absolute deadlines keep recurring wake-ups tied to the original schedule. When the schedule falls behind, a wake-up can arrive very late and a following one can follow almost immediately.</p>
+<div class="code"><div class="code-bar"><span class="lang">c</span><button type="button" class="copy" aria-label="Copy code" hidden>Copy</button></div><pre><code>const uint64_t now = ClockCycles();
+const double interval_us = (double)(now - previous) * 1000000.0 / cycles_per_sec;
+previous = now;
+const double error = interval_us - (double)period_us;
+const double jitter = error &lt; 0.0 ? -error : error;</code></pre></div>
+<p>This absolute error treats short intervals and long intervals the same. It measures gaps between observations. Measuring lateness against each scheduled deadline, counting missed deadlines, and measuring latency from an external event to a response are different experiments. Sensor Actor reports missed ticks from its own timer loop. Keep those counts separate from the probe's interval errors.</p>
+<h3 id="build-and-boot-the-probe-directly">Build and boot the probe directly</h3>
+<p>Run from the repository root in the build environment with SDP 8.0 sourced and write permission for <code>build/</code>. The buildfile needs the SDP's QNX <code>toybox</code> package, including the <code>base64</code>, <code>sha1sum</code>, <code>uname</code> and <code>timeout</code> applets used for serial deployment.</p>
+<div class="code"><div class="code-bar"><span class="lang">bash</span><button type="button" class="copy" aria-label="Copy code" hidden>Copy</button></div><pre><code>mkdir -p build
+qcc -Vgcc_ntox86_64 -Wall -Wextra \
+  -o build/clockcycles-probe qnx_pilot/examples/clockcycles_probe.c
+mkifs qnx_pilot/examples/minimal-x86_64.build build/minimal.ifs
+qemu-system-x86_64 -accel tcg -cpu max -smp 2 -m 2048 \
+  -display none -monitor none -nic none -no-reboot \
+  -kernel build/minimal.ifs -serial stdio</code></pre></div>
+<p>The same probe and buildfile were used by Pilot in E02. Your direct run should print <code>QNX_PILOT_LATENCY</code>, then <code>QNX_PILOT_CONSOLE_READY</code> after setting up the interactive console. The ready marker also means the guest has mounted its private RAM filesystem at <code>/tmp</code>. The buildfile deliberately turns off shell echo and clears the prompt for Pilot. A quiet console after the marker is expected. Press <strong>Ctrl-C</strong> to stop the foreground emulator before starting the managed run in step 7.</p>
+<h3 id="compare-three-measurements-from-e02">Compare three measurements from E02</h3>
+<p>The two arguments <code>100 1000</code> request 100 samples at a 1,000 µs period. The report sorts the absolute errors and uses nearest-rank percentiles. With 100 observations, p99 is the 99th sorted value, and the maximum is the 100th. Histogram upper bounds are exclusive. The final <code>null</code> bucket counts errors of 500 µs or greater.</p>
+<div class="table-wrap"><table><thead><tr><th>E02 invocation</th><th>p50 (µs)</th><th>p99 (µs)</th><th>Errors ≥ 500 µs</th></tr></thead><tbody><tr><td>Embedded probe at boot</td><td>996.364</td><td>10,907.908</td><td>98 of 100</td></tr><tr><td>Deployed executable via <code>run</code></td><td>441.127</td><td>3,319.044</td><td>48 of 100</td></tr><tr><td>Independent <code>latency</code> call</td><td>996.673</td><td>7,885.466</td><td>99 of 100</td></tr></tbody></table></div>
+<p>The last run's maximum was 8,720.443 µs. The guest and emulator compete for host CPU time, and your results will vary. A p99 of 7,885.466 µs describes this sample of interval errors under TCG. To establish a timing budget for a physical device, measure on the intended hardware with representative load.</p>
+<aside class="callout callout-checkpoint"><p class="callout-title">Checkpoint</p><p>The boot diagnostic gives a <code>QNX_PILOT_LATENCY</code> line with <code>samples: 100</code> and <code>period_us: 1000</code>. Add the histogram counts to check that every observation is accounted for. The recorded data lives in <code>experiments/e02-pilot-serial/</code>.</p></aside><div class="step-nav"><a class="prev" href="#step-5">← 5. Expose a device with a resource manager</a><a class="next" href="#step-7">7. Repeat the build and serial workflow with an agent →</a></div></section><section class="step" id="step-7" data-step="7"><div class="step-head"><span class="num">Step 7</span><h2>Repeat the build and serial workflow with an agent</h2><span class="pill">~20 min</span><span class="pill sdp">Live path requires SDP 8.0</span></div><p>QNX Pilot gives the CLI and an MCP client the same typed operations. The CLI makes each stage easy to inspect. An agent can execute the same sequence, wait for a ready guest, and report what it actually observed. The timing examples in this lesson come from the E02 CLI run.</p>
+<h3 id="rehearse-the-tool-order-without-the-sdp">Rehearse the tool order without the SDP</h3>
+<p>On your control computer, use Python 3.11 or newer. Start in the repository root. This rehearsal puts fixtures in <code>build/</code> and simulator state under <code>.qnx-pilot/</code>. Use a separate checkout for the rehearsal if you already have real artifacts with these names.</p>
+<div class="code"><div class="code-bar"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code" hidden>Copy</button></div><pre><code>pilot() { python3.11 -m qnx_pilot --backend sim &quot;$@&quot;; }
+pilot doctor
+pilot build --source qnx_pilot/examples/clockcycles_probe.c --output build/clockcycles-probe
+pilot mkifs --buildfile qnx_pilot/examples/minimal-x86_64.build --output build/minimal.ifs
+pilot boot --ifs build/minimal.ifs --serial-marker QNX_PILOT_CONSOLE_READY --wait 30
+pilot deploy --artifact build/clockcycles-probe
+pilot run --name clockcycles-probe --arg 100 --arg 1000 --timeout 60
+pilot latency --samples 100 --period-us 1000 --timeout 60
+pilot stop</code></pre></div>
+<p>Each successful result in this rehearsal has <code>backend: &quot;sim&quot;</code>, <code>simulated: true</code> and <code>ok: true</code>. The simulator returns fixtures and starts no QEMU process. Use it to check tool order and learn the response schema. For a command review with the SSH configuration, <code>--dry-run</code> goes before the subcommand. A dry run shows the planned operation and carries <code>dry_run: true</code>.</p>
+<h3 id="run-the-verified-serial-path">Run the verified serial path</h3>
+<p>On your control computer, set <code>qnx-build</code> to your own working SSH alias for the Linux build host. The example assumes a running <code>qnx-pilot-toolchain</code> container, a repository checkout on the host mounted as <code>/work</code>, and an SDP environment helper at <code>/work/infra/qnx-env.sh</code>. The backend defaults to a remote checkout at <code>/root/qnx-pilot</code>. Set <code>QNX_PILOT_REMOTE_ROOT</code> if your host checkout is elsewhere. Ensure the container's SDK user can write <code>build/</code> and <code>.qnx-pilot/</code> inside the mount. For a native Linux SDP installation, omit the container setting and set <code>QNX_PILOT_SDP_ENV</code> to the host's <code>qnxsdp-env.sh</code>.</p>
+<p>Run the following from the root of the source checkout on the control computer. The backend stages the supplied source and buildfile on the host and keeps the QNX artifacts there. Other local files a buildfile references must already exist in the build workspace.</p>
+<div class="code"><div class="code-bar"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code" hidden>Copy</button></div><pre><code>export QNX_PILOT_HOST=qnx-build
+export QNX_PILOT_CONTAINER=qnx-pilot-toolchain
+export QNX_PILOT_SDP_ENV=/work/infra/qnx-env.sh
+
+pilot() { python3.11 -m qnx_pilot --backend ssh &quot;$@&quot;; }
+pilot doctor</code></pre></div>
+<p>Check that the doctor reports the SDP, x86_64 compiler, <code>mkifs</code> and QEMU. Host SSH is the connection from the control computer to Linux. Inside the Linux build environment, Pilot reaches the QNX guest through QEMU's serial socket. A report that guest SSH is unavailable is expected for this standalone image.</p>
+<div class="code"><div class="code-bar"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code" hidden>Copy</button></div><pre><code>pilot build --source qnx_pilot/examples/clockcycles_probe.c --output build/clockcycles-probe
+pilot mkifs --buildfile qnx_pilot/examples/minimal-x86_64.build --output build/minimal.ifs
+pilot boot --ifs build/minimal.ifs --serial-marker QNX_PILOT_CONSOLE_READY --wait 30</code></pre></div>
+<p>Check that both <code>data.serial_marker_seen</code> and <code>data.serial_ready</code> are true before deploying. If the VM is still starting, repeat the identical boot command to inspect the existing VM. Stop the managed VM before changing images. E02's serial output included these markers in order, with the embedded timing record between them:</p>
+<div class="code code-expected"><div class="code-bar"><span class="lang">Recorded output</span><button type="button" class="copy" aria-label="Copy code" hidden>Copy</button></div><pre><code>QNX Pilot 8.0 x86_64 serial IFS
+QNX_PILOT_CONSOLE_READY</code></pre></div>
+<div class="code"><div class="code-bar"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code" hidden>Copy</button></div><pre><code>pilot deploy --artifact build/clockcycles-probe
+pilot run --name clockcycles-probe --arg 100 --arg 1000 --timeout 60
+pilot latency --samples 100 --period-us 1000 --timeout 60
+pilot stop</code></pre></div>
+<ol><li><strong>Deploy.</strong> Check <code>data.guest_channel: &quot;serial&quot;</code> and the guest path <code>/tmp/qnx-pilot/clockcycles-probe</code>. The tool sends bounded base64 chunks, verifies the received file checksum and then puts the executable at its final path. E02's deploy took about 125 seconds. Give the connection time to complete.</li><li><strong>Run.</strong> Check <code>data.exit_code: 0</code>, the serial channel, and a fresh <code>QNX_PILOT_LATENCY</code> line from the transferred copy.</li><li><strong>Latency.</strong> This starts the probe again and returns the parsed sample count, statistics and histogram. E02 recorded 100 samples with p50 996.673 µs and p99 7,885.466 µs in this separate call.</li><li><strong>Stop.</strong> Expect <code>data.stopped: true</code> for a running managed VM. The stop operation applies to Pilot's VM. Stop the direct QEMU sessions in the terminals where you launched them.</li></ol>
+<p>For each real result check <code>ok: true</code>, <code>backend: &quot;ssh&quot;</code>, <code>simulated: false</code> and <code>dry_run: false</code>. The <code>evidence</code> field points to a local receipt under <code>.qnx-pilot/evidence/</code>. Full receipts can include host details. The reference run's public extracts in <code>experiments/e02-pilot-serial/</code> contain the guest markers, output, parsed histogram and separate receipt digests.</p>
+<h3 id="give-the-workflow-to-your-agent">Give the workflow to your agent</h3>
+<p>For an example of a live stdio session, see <code>experiments/e04-live-mcp/transcript.md</code> in the source checkout. It records the same standalone workflow through MCP with a 60-second boot wait and guest SSH explicitly disabled. The E02 CLI timings in step 6 belong to a separate run.</p>
+<p>In an MCP client's local server configuration, set the command to the absolute path of your Python 3.11 executable. Supply these arguments as separate entries and use the same host settings from the live CLI example in the MCP server process's environment. Replace the example workspace path with your checkout's absolute path. Use <code>sim</code> for an agent rehearsal.</p>
+<div class="code"><div class="code-bar"><span class="lang">json</span><button type="button" class="copy" aria-label="Copy code" hidden>Copy</button></div><pre><code>[&quot;-m&quot;, &quot;qnx_pilot&quot;, &quot;--workspace&quot;, &quot;/absolute/path/to/repo&quot;, &quot;--backend&quot;, &quot;ssh&quot;, &quot;mcp&quot;]</code></pre></div>
+<p>If the client's server process starts outside the checkout, install the package first and point the client at that virtual environment's Python. Run these commands from the repository root on the control computer.</p>
+<div class="code"><div class="code-bar"><span class="lang">sh</span><button type="button" class="copy" aria-label="Copy code" hidden>Copy</button></div><pre><code>python3.11 -m venv &quot;$HOME/.venvs/qnx-pilot&quot;
+&quot;$HOME/.venvs/qnx-pilot/bin/python&quot; -m pip install ./qnx_pilot
+&quot;$HOME/.venvs/qnx-pilot/bin/qnx-pilot&quot; --version</code></pre></div>
+<p>The client should list these ten tools. All paths are workspace-relative. Only <code>sources</code> and <code>output</code> for build, <code>buildfile</code> and <code>output</code> for image assembly, <code>artifact</code> for deploy, and <code>name</code> for run are required.</p>
+<div class="table-wrap"><table><thead><tr><th>MCP tool</th><th>Arguments</th><th>What it returns</th></tr></thead><tbody><tr><td><code>qnx_doctor</code></td><td>None</td><td>SDP, compiler and target, mkifs, QEMU and guest SSH checks</td></tr><tr><td><code>qnx_build</code></td><td><code>sources</code>, <code>output</code>, optional <code>include_dirs</code>, <code>libraries</code></td><td>Executable, command and compiler output</td></tr><tr><td><code>qnx_mkifs</code></td><td><code>buildfile</code>, <code>output</code></td><td>IFS path and image build output</td></tr><tr><td><code>qnx_boot</code></td><td>Optional <code>image</code>, <code>image_format</code>, <code>ifs</code>, <code>nic</code>, <code>guest_ssh</code>, <code>wait</code>, <code>serial_marker</code></td><td>Serial output, readiness and VM reuse status</td></tr><tr><td><code>qnx_deploy</code></td><td><code>artifact</code>, optional <code>name</code></td><td>Deployed guest path and channel</td></tr><tr><td><code>qnx_run</code></td><td><code>name</code>, optional <code>args</code>, <code>timeout</code></td><td>Guest exit status, output and channel</td></tr><tr><td><code>qnx_slog2</code></td><td>Optional <code>lines</code> (1–200)</td><td>Recent <code>slog2info</code> lines</td></tr><tr><td><code>qnx_latency</code></td><td>Optional <code>name</code>, <code>samples</code> (1–10,000), <code>period_us</code> (100–10,000), <code>timeout</code></td><td>Min, mean, p50, p90, p99, max and histogram</td></tr><tr><td><code>qnx_trace</code></td><td>Optional <code>seconds</code> (1–10), <code>output</code></td><td>Trace path, duration setting and artifact size</td></tr><tr><td><code>qnx_stop</code></td><td>None</td><td>Whether Pilot stopped its VM</td></tr></tbody></table></div>
+<p><code>qnx_boot</code> accepts <code>qcow2</code>, <code>raw</code> or <code>vmdk</code> for <code>image_format</code>, <code>virtio</code> or <code>e1000</code> for <code>nic</code>, and <code>auto</code>, <code>on</code> or <code>off</code> for <code>guest_ssh</code>. <code>wait</code> is in seconds (0–60). Run and latency timeouts are 1–120 seconds. The current <code>qnx_slog2</code> and <code>qnx_trace</code> implementations require a separately configured guest SSH path and guest utilities. E02 exercised serial deploy, run and latency.</p>
+<p>Try a prompt with explicit inputs and success checks. Paste it into the connected agent, after checking which backend the server is configured to use.</p>
+<div class="code"><div class="code-bar"><span class="lang">text</span><button type="button" class="copy" aria-label="Copy code" hidden>Copy</button></div><pre><code>Use QNX Pilot. Call qnx_doctor first and report backend, simulated and dry_run.
+Build qnx_pilot/examples/clockcycles_probe.c as build/clockcycles-probe.
+Build qnx_pilot/examples/minimal-x86_64.build as build/minimal.ifs.
+Boot that IFS with serial_marker QNX_PILOT_CONSOLE_READY and wait 30 seconds.
+Require serial_marker_seen and serial_ready before deployment.
+Deploy build/clockcycles-probe and run clockcycles-probe with args [&quot;100&quot;,&quot;1000&quot;]
+and timeout 60. Then call qnx_latency with samples 100, period_us 1000 and timeout 60.
+Report the run and latency separately. Include p50, p99 and total histogram count.
+Stop the VM you started with qnx_stop, including if a later operation fails.</code></pre></div>
+<aside class="callout callout-checkpoint"><p class="callout-title">Checkpoint</p><p>Your agent identifies the backend in its report and can show tool responses from its own MCP session. In the real path, those responses include the serial ready checks, a successful run of the deployed probe and a fresh 100-sample latency result.</p></aside><div class="step-nav"><a class="prev" href="#step-6">← 6. Measure wake-up interval jitter with ClockCycles</a><a class="next" href="#step-8">8. Troubleshoot your build, serial console and evidence →</a></div></section><section class="step" id="step-8" data-step="8"><div class="step-head"><span class="num">Step 8</span><h2>Troubleshoot your build, serial console and evidence</h2><span class="pill">~8 min</span></div><h3 id="the-build-tools-are-missing">The build tools are missing</h3>
+<ul><li><strong><code>qcc: command not found</code>.</strong> Source <code>&quot;$QNX_SDP_DIR/qnxsdp-env.sh&quot;</code> in this build shell. In the project container, check the install path and use <code>source /work/infra/qnx-env.sh</code>.</li><li><strong>Compiler configuration not found.</strong> Check <code>qcc -Vgcc_ntox86_64 --version</code>. Confirm that the SDP installation includes the x86_64 target and that <code>QNX_HOST</code> and <code>QNX_TARGET</code> were set by the same installation.</li><li><strong>Software Center cannot show its UI.</strong> Use a graphical Linux desktop or a remote desktop on the build environment. Check free disk space and license status before retrying an interrupted install.</li><li><strong><code>mkifs</code> cannot find an executable.</strong> For hello, build and run <code>mkifs</code> in <code>&quot;$HOME/qnx-codelab/hello&quot;</code>. For Sensor Actor and Pilot, work from the repository root so <code>./apps/sensor_actor/...</code> and <code>./build/clockcycles-probe</code> resolve correctly. Check that your build account can write the output location.</li></ul>
+<h3 id="the-guest-runs-but-you-see-no-output">The guest runs but you see no output</h3>
+<ul><li><strong>Hello marker missing.</strong> Check <code>logs/qemu.txt</code> and <code>logs/serial.txt</code> in your E01 scratch directory. Verify <code>startup-x86 -D8250</code>, <code>-kernel hello.ifs</code>, and <code>-serial stdio</code> when booting manually. Early diagnostic lines are normal. The guest hello marker is your success check.</li><li><strong>An interpreter or shared library is missing.</strong> Inspect the program with <code>ntox86_64-readelf -l hello</code> and its dynamic dependencies with <code>ntox86_64-readelf -d hello</code>. Compare them with the loader path and the automatically included libraries in <code>mkifs -v</code>. The verified E01 image included <code>libc.so.6</code>. Avoid hard-coding an unrelated soname.</li><li><strong>Sensor Actor attaches but no client report arrives.</strong> Check <code>images/sensor-actor.build</code> for the startup order. It starts the serial driver, starts <code>sensor_actor</code> and waits for <code>/dev/sensor0</code> before invoking <code>sensor_client</code>. Read the first error printed by the startup script or server.</li><li><strong>Pilot's standalone image prints probe output but never becomes ready.</strong> Check the serial log after the boot diagnostic. The startup script must start the serial console, mount the RAM filesystem and initialize the shell before printing <code>QNX_PILOT_CONSOLE_READY</code>. Use the supplied buildfile and confirm the QNX ramdisk and toybox dependencies are present.</li><li><strong>The emulator stays open after the result.</strong> Press <strong>Ctrl-C</strong> for the direct <code>-serial stdio</code> commands in this tutorial. Use <code>pilot stop</code> for the managed instance.</li></ul>
+<h3 id="pilot-can-build-but-cannot-deploy">Pilot can build but cannot deploy</h3>
+<p>The backend's host SSH login must work even for a serial-only guest. For the E02 sequence, check <code>serial_marker_seen</code> and <code>serial_ready</code>, then check the transfer result. The serial path uses a temporary guest file and promotes it only after the checksum matches. The serial uploader accepts at most 512 KiB, and a slow emulated UART can still time out. E02 took about two minutes for its transfer. If Pilot reports a guest utility missing, check the version and applet selection of the SDP's <code>toybox</code> package and rebuild the IFS. Stop the old VM before launching the changed image.</p>
+<p>If an MCP client shows no tools, test the exact executable, arguments, workspace and environment configured in the client. A stdio server waits for JSON-RPC messages. If the response says <code>simulated: true</code>, you are rehearsing with fixtures. A real guest run requires the SSH backend and a licensed build environment.</p>
+<h3 id="prepare-hackathon-evidence">Prepare hackathon evidence</h3>
+<p>The recorded deadline was <strong>15 December 2026 at 2:00 p.m. Eastern / 19:00 UTC</strong> (<strong>16 December at 1:00 a.m. in Dhaka</strong>). The codelab bonus calls for a tutorial authored during the submission period that teaches a task on or for QNX 8.0, with its public URL entered in the designated field. <a href="https://qnx.devpost.com/rules" rel="noopener">Official rules</a></p>
+<ul><li><strong>Show where QNX runs.</strong> Name QNX 8.0, the target and the toolchain in your instructions. A serial hello line, your Multiboot buildfile, or a device attachment and client read show how the source connects to the guest.</li><li><strong>Make the project reviewable.</strong> Include the source, assets, build and run instructions, and an open-source license in a public repository. Pick the relevant category and give reviewers the exact files, output or demo times that establish the QNX connection.</li><li><strong>Show the target in the demo.</strong> Keep the public YouTube video under three minutes. Label elapsed time if you cut a wait. Use observed CLI output for the recorded E02 run and show agent calls only if an actual MCP session made them.</li><li><strong>Check the tutorial URL.</strong> Open the final link without signing in and check that readers can open the tutorial and find the source. Keep licensed SDK artifacts and private receipts out of public materials.</li></ul><div class="step-nav"><a class="prev" href="#step-7">← 7. Repeat the build and serial workflow with an agent</a><a class="next" href="#step-9">9. Check yourself and choose a next experiment →</a></div></section><section class="step" id="step-9" data-step="9"><div class="step-head"><span class="num">Step 9</span><h2>Check yourself and choose a next experiment</h2><span class="pill">~5 min</span></div><h4 id="which-compiler-configuration-produced-the-e01-executable">Which compiler configuration produced the E01 executable?</h4>
+<details class="answer"><summary>Show answer</summary><p><code>gcc_ntox86_64</code>, selected with <code>qcc -Vgcc_ntox86_64</code>. The build log shows the target interpreter, and the guest itself supplies the runtime OS and release. See <a href="#step-3" rel="noopener">step 3</a>.</p></details>
+<h4 id="what-did-qemu-load-in-the-standalone-boot">What did QEMU load in the standalone boot?</h4>
+<details class="answer"><summary>Show answer</summary><p>It loaded the Multiboot <code>hello.ifs</code> through <code>-kernel</code>. The IFS contains startup code, the kernel, the boot script, the executable and its runtime libraries. See <a href="#step-4" rel="noopener">step 4</a>.</p></details>
+<h4 id="where-does-a-read-on-devsensor0-go">Where does a read on /dev/sensor0 go?</h4>
+<details class="answer"><summary>Show answer</summary><p>QNX routes the request to the user-space resource manager that registered the pathname. Its read handler uses a per-client cursor to select complete records from the server's ring. See <a href="#step-5" rel="noopener">step 5</a>.</p></details>
+<h4 id="what-was-the-independent-e02-latency-call-measuring">What was the independent E02 latency call measuring?</h4>
+<details class="answer"><summary>Show answer</summary><p>It measured absolute error in wake-up intervals relative to 1,000 µs. The p99 of 7,885.466 µs is the 99th value in that run's sorted list of 100 errors. Treat it as one QEMU TCG observation. See <a href="#step-6" rel="noopener">step 6</a>.</p></details>
+<h4 id="when-can-pilot-deploy-to-the-standalone-guest">When can Pilot deploy to the standalone guest?</h4>
+<details class="answer"><summary>Show answer</summary><p>Once boot reports both <code>serial_marker_seen</code> and <code>serial_ready</code>. Pilot uses SSH to reach Linux and the QEMU serial socket to reach this guest. See <a href="#step-7" rel="noopener">step 7</a>.</p></details>
+<h4 id="which-tools-read-the-system-log-and-collect-a-kernel-trace">Which tools read the system log and collect a kernel trace?</h4>
+<details class="answer"><summary>Show answer</summary><p><code>qnx_slog2</code> reads recent <code>slog2info</code> lines and <code>qnx_trace</code> collects a bounded kernel-event trace. Those operations use a configured guest SSH path. See <a href="#step-7" rel="noopener">step 7</a>.</p></details>
+<h3 id="where-to-go-next">Where to go next</h3>
+<ul><li>Add a second line to the hello program, rebuild and check its appearance in a fresh serial log. Then use the QNX documentation to explore available compiler variants or image attributes. <a href="https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.utilities/topic/q/qcc.html" rel="noopener">qcc reference</a> · <a href="https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.utilities/topic/m/mkifs.html" rel="noopener">mkifs reference</a></li><li>Trace the Sensor Actor client's next call after opening the device. Compare its per-client cursor with the server's cumulative sample count. <a href="https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.lib_ref/topic/r/resmgr_attach.html" rel="noopener">resmgr_attach reference</a></li><li>Repeat the interval experiment at a different requested period. Compare the histogram counts and p99 over several trials with the same emulator configuration and workload. When you move to hardware, use that target's board support and compare runs with controlled load. <a href="https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.lib_ref/topic/c/clockcycles.html" rel="noopener">ClockCycles reference</a></li><li>Try system logging or tracing on a guest configured for SSH. The QNX Pilot source README explains that setup and its prerequisites. <a href="https://www.qnx.com/developers/docs/8.0/" rel="noopener">QNX 8.0 documentation</a> · <a href="https://www.qnx.com/developers/docs/qnxeverywhere/com.qnx.doc.target_images/topic/qsti_qemu/getting_started.html" rel="noopener">Quick Start image guide</a></li></ul><div class="step-nav"><a class="prev" href="#step-8">← 8. Troubleshoot your build, serial console and evidence</a><span></span></div></section>
+<footer>Written for the QNX Global Hackathon, December 2026. QNX is a trademark of BlackBerry Limited. Code samples in this codelab are released under the MIT license.</footer>
+</main>
+</div>
+<script>
+(function(){
+  var nav=document.querySelector('nav.toc'),btn=document.getElementById('menu'),body=document.body;
+  btn.hidden=false;
+  function showNav(open){
+    body.classList.toggle('nav-open',open);
+    btn.setAttribute('aria-expanded',String(open));
+    btn.textContent=open?'Close contents':'☰ Contents';
+  }
+  btn.addEventListener('click',function(){
+    var open=!body.classList.contains('nav-open');
+    showNav(open);
+    if(open)nav.querySelector('a').focus();
+  });
+  nav.addEventListener('click',function(e){
+    var link=e.target.closest('a');
+    if(!link || !body.classList.contains('nav-open'))return;
+    showNav(false);
+    var target=document.getElementById(link.hash.slice(1));
+    target.setAttribute('tabindex','-1');
+    target.focus({preventScroll:true});
+  });
+  document.addEventListener('keydown',function(e){
+    if(e.key==='Escape' && body.classList.contains('nav-open')){
+      showNav(false);
+      btn.focus();
+    }
+  });
+  window.matchMedia('(min-width:1000px)').addEventListener('change',function(e){
+    if(e.matches)showNav(false);
+  });
+  var bar=document.getElementById('progress');
+  var links=[].slice.call(nav.querySelectorAll('a[href^="#"]'));
+  var targets=links.map(function(a){return document.querySelector(a.getAttribute('href'));}).filter(Boolean);
+  function onScroll(){
+    var h=document.documentElement,max=h.scrollHeight-h.clientHeight;
+    bar.style.width=(max>0?h.scrollTop/max*100:0)+'%';
+    var current=targets[0];
+    targets.forEach(function(t){if(t.getBoundingClientRect().top<=120)current=t;});
+    links.forEach(function(a){a.classList.toggle('active',a.getAttribute('href')==='#'+current.id);});
+  }
+  document.addEventListener('scroll',onScroll,{passive:true});onScroll();
+  document.querySelectorAll('.copy').forEach(function(button){button.hidden=false;});
+  document.addEventListener('click',function(e){
+    var b=e.target.closest('.copy');if(!b)return;
+    var pre=b.closest('.code').querySelector('pre'),text=pre.innerText;
+    function done(ok){b.textContent=ok?'Copied!':'Select and copy';setTimeout(function(){b.textContent='Copy';},1500);}
+    if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(function(){done(true);},function(){done(false);});}
+    else{var r=document.createRange();r.selectNodeContents(pre);var s=getSelection();s.removeAllRanges();s.addRange(r);done(document.execCommand('copy'));}
+  });
+  var retry=document.getElementById('retry-challenge');
+  var choices=document.querySelectorAll('#challenge details');
+  retry.hidden=false;
+  retry.addEventListener('click',function(){
+    choices.forEach(function(choice){choice.open=false;});
+    choices[0].querySelector('summary').focus();
+  });
+})();
+</script>
+<script>
+(function(){
+  const Audio = window.AudioContext || window.webkitAudioContext;
+  if (!Audio) return;
+  const button = document.getElementById('music');
+  const status = document.getElementById('music-status');
+  // Original 8.32-second motif. MIDI note numbers at half-second intervals.
+  const melody = [76, 81, 84, null, 79, 83, 81, null, 74, 77, 81, 84, 83, 79, 76, null];
+  const bass = [45, 48, 50, 43];
+  const beat = 0.52;
+  let playing;
+
+  function show(on){
+    button.setAttribute('aria-pressed', String(on));
+    button.textContent = on ? 'Music on' : 'Music off';
+  }
+
+  function stop(){
+    const player = playing;
+    if (!player) return;
+    playing = null;
+    window.clearInterval(player.timer);
+    player.volume.gain.value = 0;
+    player.audio.close().catch(function(){});
+    show(false);
+  }
+
+  function tone(player, note, start, length, level){
+    const osc = player.audio.createOscillator();
+    const envelope = player.audio.createGain();
+    osc.type = 'sine';
+    osc.frequency.value = 440 * Math.pow(2, (note - 69) / 12);
+    envelope.gain.setValueAtTime(0, start);
+    envelope.gain.linearRampToValueAtTime(level, start + 0.045);
+    envelope.gain.exponentialRampToValueAtTime(0.0001, start + length - 0.02);
+    envelope.gain.linearRampToValueAtTime(0, start + length);
+    osc.connect(envelope).connect(player.volume);
+    osc.start(start);
+    osc.stop(start + length);
+  }
+
+  function schedule(player){
+    const now = player.audio.currentTime;
+    if (player.next < now) player.next = now + 0.02;
+    while (player.next < now + 0.22) {
+      const note = melody[player.step];
+      if (note !== null) tone(player, note, player.next, 0.48, 0.16);
+      if (player.step % 4 === 0) tone(player, bass[player.step / 4], player.next, 1.65, 0.23);
+      player.step = (player.step + 1) % melody.length;
+      player.next += beat;
+    }
+  }
+
+  async function toggle(){
+    if (playing) {
+      stop();
+      return;
+    }
+    status.textContent = '';
+    let player;
+    try {
+      const audio = new Audio();
+      const volume = audio.createGain();
+      volume.gain.value = 0.12;
+      volume.connect(audio.destination);
+      player = {audio, volume, step: 0, next: 0};
+      playing = player;
+      show(true);
+      await audio.resume();
+      if (playing !== player) return;
+      player.next = audio.currentTime + 0.03;
+      schedule(player);
+      player.timer = window.setInterval(function(){schedule(player);}, 80);
+    } catch (error) {
+      if (player && playing !== player) return;
+      stop();
+      status.textContent = 'Music could not start in this browser.';
+    }
+  }
+
+  button.hidden = false;
+  button.addEventListener('click', toggle);
+  window.addEventListener('pagehide', stop);
+})();
+</script>
+</body>
+</html>
